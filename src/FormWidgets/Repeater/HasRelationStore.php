@@ -116,8 +116,8 @@ trait HasRelationStore
     {
         $fromModel = $this->getModelFromIndex($fromIndex);
 
-        $model = method_exists($fromModel, 'replicateWithRelations')
-            ? $fromModel->replicateWithRelations()
+        $model = method_exists($fromModel, 'duplicateWithRelations')
+            ? $fromModel->duplicateWithRelations()
             : $fromModel->replicate();
 
         if ($this->useGroups) {
