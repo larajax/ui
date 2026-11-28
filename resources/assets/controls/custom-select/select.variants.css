@@ -71,16 +71,16 @@
 }
 
 /*
- * Multiple select and tags, Bootstrap chips in a chip input
+ * Multiple select and tags, Bootstrap chips in a combobox control
  * --------------------------------------------------
  */
 
 .ts-wrapper.multi {
     > .ts-control {
-        --bs-chip-input-padding-y: calc((var(--bs-btn-input-min-height) - var(--custom-select-chip-height)) / 2 - var(--bs-border-width));
-        --bs-chip-input-padding-x: calc(var(--bs-btn-input-padding-x) - var(--custom-select-chip-gap));
-        --bs-chip-input-gap: var(--custom-select-chip-gap);
-        --bs-chip-input-ghost-min-width: 5rem;
+        --bs-combobox-control-padding-y: calc((var(--bs-btn-input-min-height) - var(--custom-select-chip-height)) / 2 - var(--bs-border-width));
+        --bs-combobox-control-padding-x: calc(var(--bs-btn-input-padding-x) - var(--custom-select-chip-gap));
+        --bs-combobox-control-gap: var(--custom-select-chip-gap);
+        --bs-combobox-control-ghost-min-width: 5rem;
         min-height: var(--bs-btn-input-min-height);
         font-size: var(--bs-btn-input-font-size);
         line-height: var(--bs-btn-input-line-height);
@@ -147,13 +147,13 @@
         display: inline-flex;
         align-items: center;
         height: 1.75rem;
-        padding-inline: 0.625rem;
+        padding-inline: 0.5rem;
         font-size: var(--bs-font-size-sm);
         line-height: 1.25rem;
         color: var(--bs-fg-body);
         white-space: nowrap;
         cursor: default;
         background-color: var(--bs-bg-2);
-        border-radius: var(--bs-radius-pill);
+        border-radius: calc(var(--bs-radius-5) / 2);
     }
 }

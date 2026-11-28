@@ -124,12 +124,12 @@ describe('custom select field', () => {
         expect(item.querySelector('.select-text').innerHTML).toBe('&lt;b&gt;Home');
     });
 
-    test('a multiple select is a chip input whose tags are Bootstrap chips with a remove button', () => {
+    test('a multiple select is a combobox control whose tags are Bootstrap chips with a remove button', () => {
         const control = connect('<select multiple><option value="1" selected data-status="#f00">One</option><option value="2">Two</option></select>');
         const ts = control.tomSelect;
         const chip = ts.control.querySelector('.item');
 
-        expect(ts.control.classList.contains('chip-input')).toBe(true);
+        expect(ts.control.classList.contains('combobox-control')).toBe(true);
         expect(ts.control_input.classList.contains('form-ghost')).toBe(true);
         expect(chip.classList.contains('chip')).toBe(true);
         expect(chip.querySelector('.chip-icon .status-indicator')).not.toBeNull();

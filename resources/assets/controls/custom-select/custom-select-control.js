@@ -442,7 +442,7 @@ export function registerCustomSelect(jax) {
             const select = this.element;
 
             ts.wrapper.classList.remove('form-control', 'custom-select');
-            ts.control.classList.add(select.multiple ? 'chip-input' : 'form-control');
+            ts.control.classList.add(select.multiple ? 'combobox-control' : 'form-control');
 
             if (!select.multiple) {
                 ts.control.classList.add('form-control-caret');

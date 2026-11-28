@@ -259,6 +259,35 @@ describe('popup closing', () => {
     });
 });
 
+describe('popup page scroll lock', () => {
+    test('keeps the scrollbar space on a scrolling page until the popup closes', () => {
+        const root = document.documentElement;
+
+        // The page gains the scrollbar's width once scrolling is locked
+        Object.defineProperty(root, 'clientWidth', {
+            configurable: true,
+            get: () => root.classList.contains('dialog-open') ? 1000 : 985
+        });
+
+        try {
+            Popup.open({ content: '<div><button id="close" data-dismiss="popup">Close</button></div>' });
+            expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('stable');
+
+            document.getElementById('close').click();
+            expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('');
+        }
+        finally {
+            delete root.clientWidth;
+        }
+    });
+
+    test('leaves a page without a scrollbar alone', () => {
+        Popup.open({ content: '<div>Short page</div>' });
+
+        expect(document.documentElement.style.getPropertyValue('scrollbar-gutter')).toBe('');
+    });
+});
+
 describe('popup handler requests', () => {
     test('requests the handler from the trigger with the extra data, then shows the result', async () => {
         document.body.innerHTML = '<a id="link" data-handler="onLoadForm" data-extra-data="file_id: 5"></a>';

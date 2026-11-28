@@ -362,7 +362,7 @@
 
 .form-horizontal {
     .col-horizontal {
-        width: 11.125rem;
+        width: calc(11.125rem - var(--bs-gutter-x));
     }
 
     .form-group {

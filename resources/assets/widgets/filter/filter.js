@@ -54,6 +54,10 @@ export function registerFilterWidget(jax) {
             this.element.addEventListener('keydown', this.proxy(this.onDropdownSearchKeydown));
             this.element.addEventListener('click', this.proxy(this.onDropdownSearchClick));
 
+            // Capture phase, as the combobox keeps item events from bubbling
+            this.element.addEventListener('click', this.proxy(this.onDropdownRepick), true);
+            this.element.addEventListener('keydown', this.proxy(this.onDropdownRepick), true);
+
             this.bindScrollable();
             this.updateActiveCount();
         }
@@ -63,6 +67,8 @@ export function registerFilterWidget(jax) {
             this.element.removeEventListener('shown.bs.combobox', this.proxy(this.onDropdownShown));
             this.element.removeEventListener('keydown', this.proxy(this.onDropdownSearchKeydown));
             this.element.removeEventListener('click', this.proxy(this.onDropdownSearchClick));
+            this.element.removeEventListener('click', this.proxy(this.onDropdownRepick), true);
+            this.element.removeEventListener('keydown', this.proxy(this.onDropdownRepick), true);
             this.hidePopover();
             this.unbindScrollable();
         }
@@ -723,6 +729,19 @@ export function registerFilterWidget(jax) {
         onDropdownSearchClick(ev) {
             if (ev.target.closest && ev.target.closest('.filter-scope .menu .combobox-search')) {
                 ev.stopPropagation();
+            }
+        }
+
+        // Picking the picked option again closes the menu
+        onDropdownRepick(ev) {
+            if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') {
+                return;
+            }
+
+            const item = ev.target.closest ? ev.target.closest('.filter-scope > .menu .menu-item.selected') : null;
+
+            if (item && this.element.contains(item)) {
+                item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
             }
         }
 

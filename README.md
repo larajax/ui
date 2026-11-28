@@ -70,7 +70,7 @@ Each widget is a [Larajax](https://larajax.org) view component, so its AJAX hand
 
 - PHP 8.2 or higher
 - Laravel 12 or later
-- [Bootstrap 6](https://getbootstrap.com) (`6.0.0-alpha.1`)
+- [Bootstrap 6](https://getbootstrap.com) (`6.0.0-alpha.2`)
 
 ## Installation
 
@@ -89,9 +89,9 @@ php artisan vendor:publish --tag=larajax-ui-assets
 Include them in your layout after Bootstrap and the Larajax framework bundle:
 
 ```blade
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="{{ asset('vendor/larajax/ui/ui.css') }}">
-<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ asset('vendor/larajax/framework-bundle.js') }}"></script>
 <script type="module" src="{{ asset('vendor/larajax/ui/ui.js') }}"></script>
 ```

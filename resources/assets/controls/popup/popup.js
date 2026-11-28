@@ -41,6 +41,9 @@ let jax = null;
 // Instances keyed by trigger, container and first div
 const instances = new WeakMap();
 
+// True while the page lock holds the scrollbar's space
+let hasScrollbarGutter = false;
+
 // Popup sizes that have a Bootstrap dialog size class
 const sizeClasses = {
     tiny: 'dialog-sm',
@@ -401,7 +404,7 @@ export class Popup
 
         dialog.showModal();
         dialog.classList.add('show');
-        document.documentElement.classList.add('dialog-open');
+        lockPageScroll();
         this.setBackdrop(false);
 
         return true;
@@ -470,7 +473,7 @@ export class Popup
         dialog.remove();
 
         if (!document.querySelector('dialog[open]:modal')) {
-            document.documentElement.classList.remove('dialog-open');
+            unlockPageScroll();
         }
 
         this.dispose();
@@ -912,6 +915,34 @@ function isOutside(dialog, ev) {
 // Checks whether a popup other than the given dialog is open
 function hasOtherOpenPopup(dialog) {
     return Array.from(document.querySelectorAll('dialog.control-popup[open]')).some((open) => open !== dialog);
+}
+
+// Locks page scrolling and keeps the scrollbar's space
+function lockPageScroll() {
+    var root = document.documentElement;
+
+    if (root.classList.contains('dialog-open')) {
+        return;
+    }
+
+    var width = root.clientWidth;
+    root.classList.add('dialog-open');
+
+    if (root.clientWidth > width) {
+        root.style.setProperty('scrollbar-gutter', 'stable');
+        hasScrollbarGutter = true;
+    }
+}
+
+function unlockPageScroll() {
+    var root = document.documentElement;
+
+    root.classList.remove('dialog-open');
+
+    if (hasScrollbarGutter) {
+        root.style.removeProperty('scrollbar-gutter');
+        hasScrollbarGutter = false;
+    }
 }
 
 // Shows an element in the top layer, above open dialogs

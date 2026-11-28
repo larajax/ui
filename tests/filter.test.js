@@ -520,6 +520,28 @@ describe('scope updates', () => {
         expect(reached).toEqual(['BUTTON']);
     });
 
+    test('picking the picked dropdown option again closes the menu with Escape, by click, Enter or Space', () => {
+        renderFilter();
+
+        const scope = document.querySelector('[data-scope-name="domain"]');
+        const picked = scope.querySelector('.menu-item.selected');
+        const other = scope.querySelector('.menu-item:not(.selected)');
+        const keys = [];
+        scope.addEventListener('keydown', (ev) => keys.push(ev.key));
+
+        picked.click();
+        picked.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        picked.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+
+        expect(keys).toEqual(['Escape', 'Escape', 'Enter', 'Escape', ' ']);
+
+        // Another option is left to the combobox
+        other.click();
+        other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+        expect(keys.filter((key) => key === 'Escape').length).toBe(3);
+    });
+
     test('opening a dropdown with a search box has its clear button follow the emptied search', async () => {
         renderFilter();
 

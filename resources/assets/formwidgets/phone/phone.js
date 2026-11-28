@@ -54,6 +54,10 @@ export function registerPhone(jax) {
 
                 // Capture phase, so a space continues a typed country name
                 this.menu.addEventListener('keydown', this.proxy(this.onMenuKeydown), true);
+
+                // Capture phase, as the combobox keeps item events from bubbling
+                this.menu.addEventListener('click', this.proxy(this.onMenuRepick), true);
+                this.menu.addEventListener('keydown', this.proxy(this.onMenuRepick), true);
             }
 
             this.ready = loadLibrary().then((library) => {
@@ -78,6 +82,8 @@ export function registerPhone(jax) {
                 this.toggle.removeEventListener('change.bs.combobox', this.proxy(this.onCountryPicked));
                 this.toggle.removeEventListener('shown.bs.combobox', this.proxy(this.onMenuShown));
                 this.menu.removeEventListener('keydown', this.proxy(this.onMenuKeydown), true);
+                this.menu.removeEventListener('click', this.proxy(this.onMenuRepick), true);
+                this.menu.removeEventListener('keydown', this.proxy(this.onMenuRepick), true);
             }
 
             clearTimeout(this.typeaheadTimer);
@@ -167,6 +173,21 @@ export function registerPhone(jax) {
             }
 
             // Refocus the number after the combobox focuses its toggle
+            requestAnimationFrame(() => this.input && this.input.focus());
+        }
+
+        // Picking the picked country again closes the list
+        onMenuRepick(ev) {
+            if (ev.type === 'keydown' && ev.key !== 'Enter' && (ev.key !== ' ' || this.typeahead)) {
+                return;
+            }
+
+            const item = ev.target.closest('.menu-item.selected');
+            if (!item) {
+                return;
+            }
+
+            item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
             requestAnimationFrame(() => this.input && this.input.focus());
         }
 

@@ -193,6 +193,24 @@ describe('phone input', () => {
         expect(pressInMenu(item('AU'), ' ').defaultPrevented).toBe(false);
     });
 
+    test('picking the picked country again closes the list with Escape, by click, Enter or Space', async () => {
+        const { item, menu } = await mountPhone();
+        const keys = [];
+        menu.addEventListener('keydown', (ev) => keys.push(ev.key));
+
+        item('AU').click();
+        pressInMenu(item('AU'), 'Enter');
+        pressInMenu(item('AU'), ' ');
+
+        expect(keys).toEqual(['Escape', 'Escape', 'Enter', 'Escape', ' ']);
+
+        // Another country is left to the combobox
+        item('NZ').click();
+        pressInMenu(item('NZ'), 'Enter');
+
+        expect(keys.filter((key) => key === 'Escape').length).toBe(3);
+    });
+
     test('a number that cannot be valid is marked when left, and typing clears the mark', async () => {
         const { input, posted } = await mountPhone();
 

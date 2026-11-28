@@ -50,7 +50,7 @@ const DB_DATE_FORMAT = 'YYYY-MM-DD';
 // Bootstrap's Datepicker closes this long after a date is picked
 const HIDE_DELAY = 100;
 
-// Gap between the facade and a calendar or time panel opened above it
+// Gap between the facade and its calendar or time panel
 const PICKER_GAP = 4;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -626,8 +626,7 @@ export function registerDatepicker(jax) {
             let left = rect.right - width >= 0 ? rect.right - width : rect.left;
             left = Math.max(0, Math.min(left, viewportWidth - width));
 
-            // Bootstrap's margin spaces a picker below the facade
-            const top = above ? rect.top - height - PICKER_GAP : rect.bottom;
+            const top = above ? rect.top - height - PICKER_GAP : rect.bottom + PICKER_GAP;
 
             // Viewport to mount-parent coordinates
             const origin = mountOrigin(element.parentNode);

@@ -60,6 +60,8 @@
     .phone-countries {
         --bs-menu-min-width: 18.25rem;
         --bs-menu-max-height: 20.625rem;
+        --bs-menu-item-focus-color: var(--bs-menu-item-hover-color);
+        --bs-menu-item-focus-bg: var(--bs-menu-item-hover-bg);
 
         .menu-item {
             gap: 0.75rem;

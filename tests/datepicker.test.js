@@ -762,7 +762,7 @@ describe('datepicker adorned field', () => {
 
         const calendar = await openCalendar(date.control);
         expect(calendar.style.left).toBe('400px');
-        expect(calendar.style.top).toBe('88px');
+        expect(calendar.style.top).toBe('92px');
         date.control.disconnect();
 
         const time = connectPicker({ mode: 'time' });
@@ -771,7 +771,7 @@ describe('datepicker adorned field', () => {
 
         const panel = openTimePanel(time.control);
         expect(panel.style.left).toBe('400px');
-        expect(panel.style.top).toBe('88px');
+        expect(panel.style.top).toBe('92px');
     });
 
     test('a press on the adorned field focuses the facade and keeps the open calendar on its month', async () => {

@@ -12,6 +12,8 @@
     --bs-menu-item-color: var(--bs-fg-body);
     --bs-menu-item-hover-color: var(--oc-dropdown-hover-color);
     --bs-menu-item-hover-bg: var(--oc-dropdown-hover-bg);
+    --bs-menu-item-focus-color: var(--oc-dropdown-hover-color);
+    --bs-menu-item-focus-bg: var(--oc-dropdown-hover-bg);
     --bs-menu-item-active-color: var(--oc-dropdown-hover-color);
     --bs-menu-item-active-bg: var(--oc-dropdown-active-bg);
     --bs-menu-item-disabled-color: var(--bs-fg-3);
