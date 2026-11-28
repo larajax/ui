@@ -55,6 +55,7 @@
             > .combobox-options {
                 display: flex;
                 flex-direction: column;
+                flex-shrink: 1;
                 gap: var(--bs-menu-gap);
                 min-height: 0;
                 overflow-y: auto;

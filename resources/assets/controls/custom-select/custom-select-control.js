@@ -87,6 +87,9 @@ class CustomTomSelect extends TomSelect {
     }
 }
 
+// Bootstrap's own cross for removing a chip
+const DISMISS_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>';
+
 // Inline cross icon, independent of the icon pack
 const CROSS_ICON ='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>';
 
@@ -286,7 +289,7 @@ export function registerCustomSelect(jax) {
                         button.title = options.title;
                         button.tabIndex = -1;
                         button.setAttribute('aria-label', options.title);
-                        button.innerHTML = CROSS_ICON;
+                        button.innerHTML = DISMISS_ICON;
                         return button;
                     }
                 };

@@ -520,6 +520,81 @@ describe('scope updates', () => {
         expect(reached).toEqual(['BUTTON']);
     });
 
+    test('arrow, Home and End keys move through the options of a dropdown, and up from the first to its search box', () => {
+        renderFilter();
+
+        const scope = document.querySelector('[data-scope-name="domain"]');
+        const menu = scope.querySelector('.menu');
+        menu.innerHTML = `
+            <div class="combobox-search"><input class="combobox-search-input" /></div>
+            <div class="combobox-options">
+                <button type="button" class="menu-item selected" data-bs-value="">All</button>
+                <button type="button" class="menu-item" data-bs-value="a.test">a.test</button>
+                <button type="button" class="menu-item" data-bs-value="b.test" style="display: none">b.test</button>
+                <button type="button" class="menu-item" data-bs-value="c.test" disabled>c.test</button>
+                <button type="button" class="menu-item" data-bs-value="d.test">d.test</button>
+            </div>
+        `;
+
+        const option = (value) => menu.querySelector(`[data-bs-value="${value}"]`);
+        const press = (key) => {
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+            document.activeElement.dispatchEvent(event);
+            return event;
+        };
+
+        // Bootstrap's menu would take the key at the document, finding no options of its own
+        const reached = [];
+        const listener = (ev) => reached.push(ev.key);
+        document.addEventListener('keydown', listener);
+
+        option('').focus();
+        expect(press('ArrowDown').defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(option('a.test'));
+
+        // Hidden and disabled options are passed over
+        press('ArrowDown');
+        expect(document.activeElement).toBe(option('d.test'));
+
+        press('ArrowDown');
+        expect(document.activeElement).toBe(option('d.test'));
+
+        press('Home');
+        expect(document.activeElement).toBe(option(''));
+
+        press('End');
+        expect(document.activeElement).toBe(option('d.test'));
+
+        press('ArrowUp');
+        press('ArrowUp');
+        expect(document.activeElement).toBe(option(''));
+
+        press('ArrowUp');
+        expect(document.activeElement).toBe(menu.querySelector('.combobox-search-input'));
+        expect(reached).toEqual([]);
+
+        // Keys in the search box, and other keys on an option, are left to the combobox
+        expect(press('End').defaultPrevented).toBe(false);
+        option('a.test').focus();
+        expect(press('Enter').defaultPrevented).toBe(false);
+        expect(reached).toEqual(['End', 'Enter']);
+
+        document.removeEventListener('keydown', listener);
+    });
+
+    test('an option that sits straight in the menu keeps its keys for Bootstrap', () => {
+        renderFilter();
+
+        const item = document.querySelector('[data-scope-name="domain"] .menu-item.selected');
+        const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+
+        item.focus();
+        item.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(document.activeElement).toBe(item);
+    });
+
     test('picking the picked dropdown option again closes the menu with Escape, by click, Enter or Space', () => {
         renderFilter();
 

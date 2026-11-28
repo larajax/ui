@@ -58,6 +58,9 @@ export function registerFilterWidget(jax) {
             this.element.addEventListener('click', this.proxy(this.onDropdownRepick), true);
             this.element.addEventListener('keydown', this.proxy(this.onDropdownRepick), true);
 
+            // Window capture, ahead of Bootstrap's menu taking the arrow keys
+            window.addEventListener('keydown', this.proxy(this.onDropdownOptionKeydown), true);
+
             this.bindScrollable();
             this.updateActiveCount();
         }
@@ -69,6 +72,7 @@ export function registerFilterWidget(jax) {
             this.element.removeEventListener('click', this.proxy(this.onDropdownSearchClick));
             this.element.removeEventListener('click', this.proxy(this.onDropdownRepick), true);
             this.element.removeEventListener('keydown', this.proxy(this.onDropdownRepick), true);
+            window.removeEventListener('keydown', this.proxy(this.onDropdownOptionKeydown), true);
             this.hidePopover();
             this.unbindScrollable();
         }
@@ -723,6 +727,29 @@ export function registerFilterWidget(jax) {
             if (item) {
                 item.click();
             }
+        }
+
+        // Arrow, Home and End keys move through a dropdown's options, and up from the first to its search box
+        onDropdownOptionKeydown(ev) {
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) {
+                return;
+            }
+
+            const item = ev.target.closest ? ev.target.closest('.filter-scope > .menu > .combobox-options > .menu-item') : null;
+            if (!item || !this.element.contains(item)) {
+                return;
+            }
+
+            ev.preventDefault();
+            ev.stopPropagation();
+
+            const options = [...item.parentElement.querySelectorAll('.menu-item[data-bs-value]')]
+                .filter((option) => option.style.display !== 'none' && !option.disabled);
+            const ends = { Home: options[0], End: options[options.length - 1] };
+            const next = ends[ev.key] || options[options.indexOf(item) + (ev.key === 'ArrowDown' ? 1 : -1)];
+            const search = ev.key === 'ArrowUp' ? item.closest('.menu').querySelector('.combobox-search-input') : null;
+
+            (next || search || item).focus();
         }
 
         // Keeps search box clicks from closing the menu

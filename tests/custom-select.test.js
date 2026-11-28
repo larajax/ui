@@ -134,6 +134,7 @@ describe('custom select field', () => {
         expect(chip.classList.contains('chip')).toBe(true);
         expect(chip.querySelector('.chip-icon .status-indicator')).not.toBeNull();
         expect(chip.querySelector('.chip-dismiss').getAttribute('title')).toBe('Remove item');
+        expect(chip.querySelectorAll('.chip-dismiss svg line').length).toBe(2);
     });
 
     test('picking an option already picked takes it out again, unless the picked ones are hidden', () => {
