@@ -72,6 +72,10 @@ class UiFactory
      *         <?= Ui::ajaxButton(label: 'Add a card', handler: 'onAddCard') ?>
      *     <?php Ui::end() ?>
      *
+     * A body passed as the first positional argument, or no arguments at all, makes the deprecated
+     * fluent callout instead, see Migrate\Callout. Its slot() works the same.
+     *
+     * @param string|\Closure|UiFactory\Migrate\UiElement|null $_migrate Body of the fluent callout (deprecated)
      * @param string $label Title in the header
      * @param string $comment Text under the title
      * @param bool $success Success styling
@@ -81,6 +85,7 @@ class UiFactory
      * @param bool $commentHtml Render the comment as HTML
      */
     public static function callout(
+        $_migrate = null,
         string $label = '',
         string $comment = '',
         bool $success = false,
@@ -89,7 +94,11 @@ class UiFactory
         string|bool $icon = true,
         bool $commentHtml = false,
         ...$attributes
-    ): ViewComponent {
+    ): ViewComponent|UiFactory\Migrate\Callout {
+        if ($_migrate !== null || (func_num_args() === 0 && !$attributes)) {
+            return new UiFactory\Migrate\Callout($_migrate);
+        }
+
         return new ViewComponent('callout', compact(
             'label',
             'comment',

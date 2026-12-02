@@ -11,7 +11,10 @@ use Larajax\Ui\Classes\ViewComponent;
 trait HasButtons
 {
     /**
-     * button creates a button component
+     * button creates a button component. A label passed as the first positional argument makes
+     * the deprecated fluent button instead, see Migrate\Button.
+     *
+     * @param string $_migrate Label of the fluent button, followed by its link (deprecated)
      * @param string $label Button label
      * @param string $href Link URL (optional)
      * @param string $icon Icon class
@@ -24,6 +27,7 @@ trait HasButtons
      * @param bool $outline Outline styling, in the secondary theme unless another is set
      */
     public static function button(
+        string $_migrate = '',
         string $label = '',
         string $href = '',
         string $icon = '',
@@ -36,7 +40,11 @@ trait HasButtons
         bool $outline = false,
         string|array $hotkey = '',
         ...$attributes
-    ): ViewComponent {
+    ): ViewComponent|Migrate\Button {
+        if ($_migrate !== '') {
+            return new Migrate\Button($_migrate, $label);
+        }
+
         return new ViewComponent('button', compact(
             'label',
             'href',
@@ -53,8 +61,10 @@ trait HasButtons
     }
 
     /**
-     * popupButton creates a popup button component
+     * popupButton creates a popup button component. A label passed as the first positional
+     * argument makes the deprecated fluent popup button instead, see Migrate\PopupButton.
      *
+     * @param string $_migrate Label of the fluent button, followed by its handler (deprecated)
      * @param string $label Button label
      * @param string $handler AJAX handler for the popup contents
      * @param string $icon Icon class
@@ -68,6 +78,7 @@ trait HasButtons
      * @param array $requestData Request data to pass with the AJAX request
      */
     public static function popupButton(
+        string $_migrate = '',
         string $label = '',
         string $handler = '',
         string $icon = '',
@@ -81,7 +92,11 @@ trait HasButtons
         string|array $hotkey = '',
         array $requestData = [],
         ...$attributes
-    ): ViewComponent {
+    ): ViewComponent|Migrate\PopupButton {
+        if ($_migrate !== '') {
+            return new Migrate\PopupButton($_migrate, $label);
+        }
+
         return new ViewComponent('button.popup-button', compact(
             'label',
             'handler',
@@ -99,8 +114,10 @@ trait HasButtons
     }
 
     /**
-     * ajaxButton creates an AJAX button component
+     * ajaxButton creates an AJAX button component. A label passed as the first positional
+     * argument makes the deprecated fluent AJAX button instead, see Migrate\AjaxButton.
      *
+     * @param string $_migrate Label of the fluent button, followed by its handler (deprecated)
      * @param string $label Button label
      * @param string $handler AJAX handler to associate to the button
      * @param string $icon Icon class
@@ -114,6 +131,7 @@ trait HasButtons
      * @param array $requestData Request data to pass with the AJAX request
      */
     public static function ajaxButton(
+        string $_migrate = '',
         string $label = '',
         string $handler = '',
         string $icon = '',
@@ -127,7 +145,11 @@ trait HasButtons
         string|array $hotkey = '',
         array $requestData = [],
         ...$attributes
-    ): ViewComponent {
+    ): ViewComponent|Migrate\AjaxButton {
+        if ($_migrate !== '') {
+            return new Migrate\AjaxButton($_migrate, $label);
+        }
+
         return new ViewComponent('button.ajax-button', compact(
             'label',
             'handler',
