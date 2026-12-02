@@ -522,6 +522,10 @@ export function registerCustomSelect(jax) {
 
             // Follow the select's disabled state
             this.observer = new MutationObserver(() => {
+                if (select.disabled === ts.isDisabled) {
+                    return;
+                }
+
                 if (select.disabled) {
                     ts.disable();
                 }

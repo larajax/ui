@@ -333,6 +333,27 @@ describe('custom select behaviour', () => {
         expect(control.tomSelect.isDisabled).toBe(false);
     });
 
+    test('disabling the select settles, though Tom Select writes the disabled state back to it', async () => {
+        const control = connect('<select><option>One</option></select>');
+        const ts = control.tomSelect;
+        const disable = ts.disable;
+        let calls = 0;
+
+        // Stops calling through after a few rounds, so a loop fails the test instead of hanging it
+        ts.disable = () => {
+            calls++;
+            if (calls < 10) {
+                disable.call(ts);
+            }
+        };
+
+        control.element.disabled = true;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(calls).toBe(1);
+        expect(ts.isDisabled).toBe(true);
+    });
+
     test('a picked option posts through the select and dispatches change', () => {
         const control = connect('<select name="color"><option value="">-</option><option value="red">Red</option></select>');
         let changes = 0;
