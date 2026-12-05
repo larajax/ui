@@ -108,6 +108,10 @@ function makeFakeJax() {
         registerControl(id, control) {
             this.controls.set(id, control);
         },
+        // The page is ready at once, a test holds it by replacing this
+        pageReady() {
+            return Promise.resolve();
+        },
         request(element, handler, options) {
             let resolve;
             const promise = new Promise((r) => { resolve = r; });
@@ -777,5 +781,44 @@ describe('file upload in a page toolbar', () => {
         element.getClientRects = () => [{}];
         bus.emit('toolbarcmd', { command: 'fileupload-toolbar-toolbar-upload-button' });
         expect(clicks).toBe(1);
+    });
+
+    test('finds the page toolbar once the page is ready, as a script still loading can register it', async () => {
+        const handlers = {},
+            state = [],
+            bus = {
+                on: (name, fn) => (handlers[name] = handlers[name] || []).push(fn),
+                off: () => {},
+                emit: (name, ...args) => (handlers[name] || []).forEach((fn) => fn(...args))
+            },
+            pageReady = jax.pageReady;
+        let toolbarRegistered = false,
+            releasePage;
+
+        // The bus is there from the start, the toolbar comes with the page's later script
+        window.oc = { vueUtils: { getToolbarExtensionPoint: () => ({ bus, state: toolbarRegistered ? state : undefined }) } };
+        jax.pageReady = () => new Promise((resolve) => { releasePage = resolve; });
+
+        try {
+            const { element } = await connect({ attributes: 'data-external-toolbar-bus="document"' });
+            element.getClientRects = () => [{}];
+            element.querySelectorAll('.uploader-control-toolbar > *').forEach((button) => button.classList.add('backend-toolbar-button'));
+
+            let clicks = 0;
+            element.querySelector('.toolbar-upload-button').addEventListener('click', () => clicks++);
+
+            toolbarRegistered = true;
+            releasePage();
+            await flush();
+
+            bus.emit('extendapptoolbar');
+            expect(state.map((item) => item.type)).toEqual(['separator', 'button', 'button']);
+
+            bus.emit('toolbarcmd', { command: state[1].command });
+            expect(clicks).toBe(1);
+        }
+        finally {
+            jax.pageReady = pageReady;
+        }
     });
 });

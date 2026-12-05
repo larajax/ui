@@ -85,7 +85,7 @@ export function createRepeaterFormWidgetBase(jax) {
             this.togglePrompt();
 
             // External toolbar
-            setTimeout(() => {
+            jax.pageReady().then(() => {
                 if (!this.toolbar) {
                     return;
                 }
@@ -93,7 +93,7 @@ export function createRepeaterFormWidgetBase(jax) {
                 this.initToolbarExtensionPoint();
                 this.mountExternalToolbarEventBusEvents();
                 this.extendExternalToolbar();
-            }, 0);
+            });
         }
 
         disconnect() {

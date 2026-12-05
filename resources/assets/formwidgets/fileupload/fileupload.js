@@ -93,11 +93,15 @@ export function registerFileUpload(jax) {
                 this.isLoaded = true;
 
                 // External toolbar
-                setTimeout(() => {
-                    this.initToolbarExtensionPoint();
-                    this.mountExternalToolbarEventBusEvents();
-                    this.extendExternalToolbar();
-                }, 0);
+                return jax.pageReady();
+            }).then(() => {
+                if (!this.isLoaded) {
+                    return;
+                }
+
+                this.initToolbarExtensionPoint();
+                this.mountExternalToolbarEventBusEvents();
+                this.extendExternalToolbar();
             });
         }
 

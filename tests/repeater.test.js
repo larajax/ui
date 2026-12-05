@@ -46,6 +46,10 @@ function makeFakeJax() {
         },
         registerControl(id, control) {
             controls.set(id, control);
+        },
+        // The page is ready at once, a test holds it by replacing this
+        pageReady() {
+            return Promise.resolve();
         }
     };
 }
@@ -706,6 +710,37 @@ describe('repeater in a page toolbar', () => {
     afterEach(() => {
         delete window.oc;
         delete jax.request;
+    });
+
+    test('finds the page toolbar once the page is ready, as a script still loading can register it', async () => {
+        const { bus, state } = mountPageToolbar(),
+            pageReady = jax.pageReady;
+        let toolbarRegistered = false,
+            releasePage;
+
+        // The bus is there from the start, the toolbar comes with the page's later script
+        window.oc.vueUtils.getToolbarExtensionPoint = () => ({ bus, state: toolbarRegistered ? state : undefined });
+        jax.pageReady = () => new Promise((resolve) => { releasePage = resolve; });
+
+        try {
+            const { element } = await connectWith('repeateraccordion', `<div class="field-repeater">
+                <div class="field-repeater-toolbar">
+                    <button type="button" data-repeater-cmd="add" data-request="onAddItem"><i class="icon-add"></i> Add Item</button>
+                </div>
+                <ul class="field-repeater-items"></ul>
+            </div>`, { externalToolbarBus: 'document' });
+            element.getClientRects = () => [{}];
+
+            toolbarRegistered = true;
+            releasePage();
+            await flush();
+
+            bus.emit('extendapptoolbar');
+            expect(state[1]).toMatchObject({ type: 'button', label: 'Add Item', command: 'repeater-toolbar-add' });
+        }
+        finally {
+            jax.pageReady = pageReady;
+        }
     });
 
     test('puts its add button in the page toolbar while in view, with the groups as a menu', async () => {
