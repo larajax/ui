@@ -1,5 +1,5 @@
 import { normalizeHtml } from '../html/normalizer.js';
-import { hasClass, isRemoteUrl, isSafeUrl, replaceClasses, splitClasses, titleFromUrl, toggleClass } from '../html/utils.js';
+import { hasClass, isRemoteUrl, isSafeUrl, replaceClasses, splitClasses, titleFromUrl, toggleStyle } from '../html/utils.js';
 import { selectFiles } from '../ui/dom.js';
 import { applyLink, openLinkForm } from './links.js';
 import { insertionChain, selectedNode, selectedNodeElement, updateSelectedNode } from './helpers.js';
@@ -438,7 +438,7 @@ export const mediaButtons = {
                 label: re.options.imageStyles[className],
                 active: hasClass(current, className),
                 run: () => updateSelectedNode(re.editor, {
-                    class: toggleClass(current, className)
+                    class: toggleStyle(current, re.options.imageStyles, className)
                 })
             }));
         }

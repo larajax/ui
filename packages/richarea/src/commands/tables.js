@@ -1,4 +1,4 @@
-import { hasClass, toggleClass } from '../html/utils.js';
+import { hasClass, toggleStyle } from '../html/utils.js';
 import { parentNode } from './helpers.js';
 
 /**
@@ -88,7 +88,7 @@ export const tableButtons = {
 
                     tr.setNodeMarkup(target.pos, undefined, {
                         ...target.node.attrs,
-                        class: toggleClass(target.node.attrs.class, className)
+                        class: toggleStyle(target.node.attrs.class, re.options.tableStyles, className)
                     });
 
                     return true;
@@ -109,7 +109,7 @@ export const tableButtons = {
                 label: re.options.tableCellStyles[className],
                 active: hasClass(current, className),
                 run: () => re.editor.chain().focus()
-                    .setCellAttribute('class', toggleClass(current, className))
+                    .setCellAttribute('class', toggleStyle(current, re.options.tableCellStyles, className))
                     .run()
             }));
         }

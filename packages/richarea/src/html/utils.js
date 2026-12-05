@@ -31,28 +31,28 @@ export function cleanClassName(value, extraClasses = []) {
 }
 
 /**
- * hasClass checks a space separated class attribute for a class name.
+ * hasClass checks a class attribute has every name in a space separated class list.
  */
 export function hasClass(value, className) {
-    return typeof value === 'string' && value.split(/\s+/).includes(className);
+    const classes = splitClasses(value);
+    const names = splitClasses(className);
+
+    return names.length > 0 && names.every((name) => classes.includes(name));
 }
 
 /**
- * toggleClass adds or removes a class in a class attribute.
+ * toggleStyle adds or removes a style's classes as one unit, keeping classes that other applied styles use.
  */
-export function toggleClass(value, className, force) {
-    const classes = typeof value === 'string' ? value.split(/\s+/).filter(Boolean) : [];
-    const index = classes.indexOf(className);
-    const shouldAdd = force === undefined ? index === -1 : force;
+export function toggleStyle(value, styles, className, force) {
+    const shouldAdd = force === undefined ? !hasClass(value, className) : force;
 
-    if (shouldAdd && index === -1) {
-        classes.push(className);
-    }
-    else if (!shouldAdd && index !== -1) {
-        classes.splice(index, 1);
+    if (shouldAdd) {
+        return replaceClasses(value, [], className);
     }
 
-    return classes.length ? classes.join(' ') : null;
+    const keep = splitClasses(Object.keys(styles).filter((name) => name !== className && hasClass(value, name)));
+
+    return replaceClasses(value, splitClasses(className).filter((name) => !keep.includes(name)), []);
 }
 
 /**

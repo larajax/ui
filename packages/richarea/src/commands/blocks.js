@@ -1,4 +1,4 @@
-import { hasClass, toggleClass } from '../html/utils.js';
+import { hasClass, toggleStyle } from '../html/utils.js';
 import { currentTextblock, insertionChain, updateTextblocks } from './helpers.js';
 
 /**
@@ -94,7 +94,7 @@ export const blockButtons = {
                 run: () => {
                     const enable = !hasClass(current, className);
                     updateTextblocks(re.editor, (attributes) => ({
-                        class: toggleClass(attributes.class, className, enable)
+                        class: toggleStyle(attributes.class, re.options.paragraphStyles, className, enable)
                     }));
                 }
             }));

@@ -392,6 +392,55 @@ describe('popover forms', () => {
     });
 });
 
+describe('styles with several classes', () => {
+    const styles = { 'btn btn-primary': 'Primary', 'btn btn-secondary': 'Secondary' };
+
+    function styleItem(richArea, code, label) {
+        return richArea.getButtonDefinition(code).menu(richArea).find((item) => item.label === label);
+    }
+
+    test('toggles a paragraph style as one unit and keeps classes another style shares', () => {
+        const richArea = mount({ content: '<p>Hello</p>', paragraphStyles: styles });
+        richArea.editor.commands.setTextSelection(2);
+
+        styleItem(richArea, 'paragraphStyle', 'Primary').run();
+        expect(richArea.getContent()).toBe('<p class="btn btn-primary">Hello</p>');
+        expect(styleItem(richArea, 'paragraphStyle', 'Primary').active).toBe(true);
+        expect(styleItem(richArea, 'paragraphStyle', 'Secondary').active).toBe(false);
+
+        styleItem(richArea, 'paragraphStyle', 'Secondary').run();
+        expect(richArea.getContent()).toBe('<p class="btn btn-primary btn-secondary">Hello</p>');
+
+        styleItem(richArea, 'paragraphStyle', 'Primary').run();
+        expect(richArea.getContent()).toBe('<p class="btn btn-secondary">Hello</p>');
+
+        styleItem(richArea, 'paragraphStyle', 'Secondary').run();
+        expect(richArea.getContent()).toBe('<p>Hello</p>');
+    });
+
+    test('adds the missing classes of a link style that is partly applied', () => {
+        const richArea = mount({ content: '<p><a class="btn" href="https://example.com">Link</a></p>', linkStyles: styles });
+        richArea.editor.commands.setTextSelection(2);
+
+        expect(styleItem(richArea, 'linkStyle', 'Primary').active).toBe(false);
+
+        styleItem(richArea, 'linkStyle', 'Primary').run();
+        expect(richArea.getContent()).toBe('<p><a href="https://example.com" class="btn btn-primary">Link</a></p>');
+        expect(styleItem(richArea, 'linkStyle', 'Primary').active).toBe(true);
+    });
+
+    test('toggles a table style on and off', () => {
+        const richArea = mount({ content: '<table><tbody><tr><td>A</td></tr></tbody></table>', tableStyles: styles });
+        richArea.editor.commands.setTextSelection(3);
+
+        styleItem(richArea, 'tableStyle', 'Primary').run();
+        expect(richArea.getContent()).toContain('<table class="btn btn-primary">');
+
+        styleItem(richArea, 'tableStyle', 'Primary').run();
+        expect(richArea.getContent()).toContain('<table>');
+    });
+});
+
 describe('a toolbar drawn by the page', () => {
     test('draws no toolbar of its own, and lists the buttons, separators and sets in order', () => {
         const richArea = mount({ externalToolbar: true, toolbarButtons: ['bold', 'italic', '|', 'align', '|', 'paragraphFormat', 'missing'] });

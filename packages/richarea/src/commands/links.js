@@ -1,6 +1,6 @@
 import { getMarkRange } from '@tiptap/core';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
-import { hasClass, isSafeUrl, toggleClass } from '../html/utils.js';
+import { hasClass, isSafeUrl, toggleStyle } from '../html/utils.js';
 
 /**
  * applyLink links the selection or caret's link. Options:
@@ -233,7 +233,7 @@ export const linkButtons = {
                 active: hasClass(current, className),
                 run: () => {
                     const href = re.editor.getAttributes('link').href;
-                    applyLink(re, href, { className: toggleClass(current, className) });
+                    applyLink(re, href, { className: toggleStyle(current, re.options.linkStyles, className) });
                 }
             }));
         }
