@@ -90,7 +90,18 @@ class UiServiceProvider extends ServiceProvider
             ], 'larajax-ui-config');
         }
 
-        app('system.widgets')->registerFormWidgets(function ($manager) {
+        // The widget manager is scoped, so each new instance gets the built-in widgets when it is made
+        $this->callAfterResolving('system.widgets', function ($manager) {
+            $this->registerWidgets($manager);
+        });
+    }
+
+    /**
+     * registerWidgets registers the built-in form, filter and list widgets with a widget manager.
+     */
+    protected function registerWidgets($manager): void
+    {
+        $manager->registerFormWidgets(function ($manager) {
             $manager->registerFormWidget(\Larajax\Ui\FormWidgets\Relation::class, 'relation');
             $manager->registerFormWidget(\Larajax\Ui\FormWidgets\FileUpload::class, 'fileupload');
             $manager->registerFormWidget(\Larajax\Ui\FormWidgets\Repeater::class, 'repeater');
@@ -106,7 +117,7 @@ class UiServiceProvider extends ServiceProvider
             $manager->registerFormWidget(\Larajax\Ui\FormWidgets\Phone::class, 'phone');
         });
 
-        app('system.widgets')->registerFilterWidgets(function ($manager) {
+        $manager->registerFilterWidgets(function ($manager) {
             $manager->registerFilterWidget(\Larajax\Ui\FilterWidgets\Group::class, 'group');
             $manager->registerFilterWidget(\Larajax\Ui\FilterWidgets\Date::class, 'date');
             $manager->registerFilterWidget(\Larajax\Ui\FilterWidgets\Text::class, 'text');
@@ -114,7 +125,7 @@ class UiServiceProvider extends ServiceProvider
             $manager->registerFilterWidget(\Larajax\Ui\FilterWidgets\Trashed::class, 'trashed');
         });
 
-        app('system.widgets')->registerListWidgets(function ($manager) {
+        $manager->registerListWidgets(function ($manager) {
             $manager->registerListWidget(\Larajax\Ui\ListWidgets\SwitchColumn::class, 'switch');
             $manager->registerListWidget(\Larajax\Ui\ListWidgets\Image::class, 'image');
             $manager->registerListWidget(\Larajax\Ui\ListWidgets\File::class, 'file');
