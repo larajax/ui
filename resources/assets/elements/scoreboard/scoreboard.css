@@ -27,6 +27,13 @@ div.scoreboard {
         align-items: stretch;
     }
 
+    /* Items placed straight in the scoreboard, with no toolbar, still sit in a row and wrap */
+    &:has(> div.scoreboard-item) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+    }
+
     /* Scoreboard items, a thin line apart */
     div.scoreboard-item {
         flex: none;

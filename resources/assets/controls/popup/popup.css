@@ -193,7 +193,7 @@
         opacity: 0;
 
         &:after {
-            --loader-size: 3.625rem;
+            --loader-size: 2.375rem;
             content: '';
             position: absolute;
             top: 50%;

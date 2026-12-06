@@ -374,7 +374,7 @@
         }
 
         &:after {
-            --loader-size: 1.375rem;
+            --loader-size: 1.125rem;
             content: '';
             position: absolute;
             left: 50%;
