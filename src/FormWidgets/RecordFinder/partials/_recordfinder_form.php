@@ -22,12 +22,32 @@
         </div>
 
         <div class="dialog-footer">
-            <button
-                type="button"
-                class="btn-solid theme-secondary me-auto"
-                data-dismiss="popup">
-                <?= __("Close") ?>
-            </button>
+            <?php if ($isMultiple): ?>
+                <button
+                    type="button"
+                    class="btn-solid theme-primary"
+                    onclick="jax.fetchControl(document.getElementById('<?= $this->getId() ?>'), 'recordfinder').addCheckedRecords(this)">
+                    <?= __("Add Selected") ?>
+                </button>
+                <span class="button-text">
+                    <span class="button-separator">
+                        <?= __("or") ?>
+                    </span>
+                    <a
+                        href="javascript:;"
+                        class="btn-link p-0"
+                        data-dismiss="popup">
+                        <?= __("Cancel") ?>
+                    </a>
+                </span>
+            <?php else: ?>
+                <button
+                    type="button"
+                    class="btn-solid theme-secondary me-auto"
+                    data-dismiss="popup">
+                    <?= __("Close") ?>
+                </button>
+            <?php endif ?>
             <?php if ($listWidget->showSetup): ?>
                 <button
                     class="btn-solid theme-secondary btn-circle ms-auto"

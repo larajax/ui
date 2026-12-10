@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Lang;
 use October\Rain\Exception\ApplicationException;
 use Larajax\Ui\Classes\FormWidgetBase;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Larajax\Ui\Helpers\Input;
 
 /**
@@ -24,6 +25,7 @@ use Larajax\Ui\Helpers\Input;
  *        searchScope: searchUsers
  *        useRelation: false
  *        modelClass: RainLab\User\Models\User
+ *        maxItems: 5
  *
  * @package larajax\ui
  * @author Alexey Bobkov, Samuel Georges
@@ -124,6 +126,11 @@ class RecordFinder extends FormWidgetBase
      */
     public $popupSize = 'huge';
 
+    /**
+     * @var int|null maxItems allowed, where 0 is unlimited and null detects it from the relation or column type.
+     */
+    public $maxItems;
+
     //
     // Object Properties
     //
@@ -134,7 +141,7 @@ class RecordFinder extends FormWidgetBase
     protected $defaultAlias = 'recordfinder';
 
     /**
-     * @var Model relationModel
+     * @var Model|Collection|null relationModel is the selected record, or a collection of records when multiple.
      */
     public $relationModel;
 
@@ -180,6 +187,7 @@ class RecordFinder extends FormWidgetBase
             'useRelation',
             'modelClass',
             'popupSize',
+            'maxItems',
         ]);
 
         if (isset($this->config->scope)) {
@@ -189,6 +197,8 @@ class RecordFinder extends FormWidgetBase
         if (!$this->useRelation && !class_exists($this->modelClass)) {
             throw new ApplicationException(Lang::get('The provided model class ":modelClass" for the recordfinder is invalid', ['modelClass' => $this->modelClass]));
         }
+
+        $this->processMaxItems();
 
         if (!Input::post('recordfinder_flag')) {
             return;
@@ -239,16 +249,25 @@ class RecordFinder extends FormWidgetBase
             $this->previewMode = true;
         }
 
-        $this->vars['displayMode'] = $this->inlineOptions ? 'single' : 'multi';
+        $this->vars['displayMode'] = $this->getDisplayMode();
         $this->vars['popupSize'] = $this->popupSize;
-        $this->vars['value'] = $this->getKeyValue();
         $this->vars['field'] = $this->formField;
-        $this->vars['nameValue'] = $this->getNameValue();
-        $this->vars['descriptionValue'] = $this->getDescriptionValue();
         $this->vars['listWidget'] = $this->listWidget;
         $this->vars['searchWidget'] = $this->searchWidget;
         $this->vars['filterWidget'] = $this->filterWidget;
         $this->vars['title'] = $this->title;
+        $this->vars['isMultiple'] = $this->isMultiple();
+
+        if ($this->isMultiple()) {
+            $this->vars['records'] = $this->relationModel;
+            $this->vars['value'] = $this->getRecordKeys($this->relationModel);
+            $this->vars['canAddRecords'] = !$this->maxItems || $this->relationModel->count() < $this->maxItems;
+        }
+        else {
+            $this->vars['value'] = $this->getKeyValue();
+            $this->vars['nameValue'] = $this->getNameValue();
+            $this->vars['descriptionValue'] = $this->getDescriptionValue();
+        }
     }
 
     /**
@@ -259,6 +278,49 @@ class RecordFinder extends FormWidgetBase
         $value = Input::post($this->getFieldName());
 
         $this->setKeyValue($value);
+
+        $this->prepareVars();
+
+        return ['#'.$this->getId('container') => $this->makePartial('recordfinder')];
+    }
+
+    /**
+     * onAddRecords AJAX handler adds the records checked in the popup list to the selection.
+     */
+    public function onAddRecords()
+    {
+        $checkedKeys = $this->getKeyValuesFromPrimaryKeys(
+            $this->normalizeKeyValues(Input::post('recordfinder_checked'))
+        );
+
+        $keys = $this->normalizeKeyValues(array_merge(
+            (array) Input::post($this->getFieldName()),
+            $checkedKeys
+        ));
+
+        if ($this->maxItems && count($keys) > $this->maxItems) {
+            throw new ApplicationException(__('You can select up to :max records.', ['max' => $this->maxItems]));
+        }
+
+        $this->setKeyValue($keys);
+
+        $this->prepareVars();
+
+        return ['#'.$this->getId('container') => $this->makePartial('recordfinder')];
+    }
+
+    /**
+     * onRemoveRecord AJAX handler removes a single record from the selection.
+     */
+    public function onRemoveRecord()
+    {
+        $removeKey = (string) Input::post('recordfinder_key');
+
+        $keys = array_filter($this->normalizeKeyValues(Input::post($this->getFieldName())), function ($key) use ($removeKey) {
+            return (string) $key !== $removeKey;
+        });
+
+        $this->setKeyValue($keys);
 
         $this->prepareVars();
 
@@ -298,6 +360,10 @@ class RecordFinder extends FormWidgetBase
      */
     public function getSaveValue($value)
     {
+        if ($this->isMultiple()) {
+            return $this->normalizeKeyValues($value) ?: null;
+        }
+
         return strlen($value) ? $value : null;
     }
 
@@ -306,6 +372,10 @@ class RecordFinder extends FormWidgetBase
      */
     public function getLoadValue()
     {
+        if ($this->isMultiple()) {
+            return $this->getLoadRecords();
+        }
+
         $value = null;
 
         if ($this->useRelation) {
@@ -330,10 +400,96 @@ class RecordFinder extends FormWidgetBase
     }
 
     /**
+     * getLoadRecords returns the selected records in the order they were selected.
+     */
+    protected function getLoadRecords(): Collection
+    {
+        if (!$this->useRelation) {
+            $keys = $this->normalizeKeyValues(parent::getLoadValue());
+            if (!$keys) {
+                return new Collection;
+            }
+
+            $records = $this->modelClass::whereIn($this->getKeyFromAttributeName(), $keys)->get();
+
+            return $this->sortRecordsByKeys($records, $keys);
+        }
+
+        [$model, $attribute] = $this->resolveModelAttribute($this->valueFrom);
+
+        $records = $model !== null ? $model->{$attribute} : null;
+        if (!$records instanceof Collection) {
+            return new Collection;
+        }
+
+        // Keys set from user input determine the order, otherwise the relation does
+        if ($this->relationKeyValue !== -1) {
+            return $this->sortRecordsByKeys($records, (array) $this->relationKeyValue);
+        }
+
+        return $records;
+    }
+
+    /**
+     * sortRecordsByKeys orders records to match the supplied keys.
+     */
+    protected function sortRecordsByKeys(Collection $records, array $keys): Collection
+    {
+        $positions = array_flip(array_map('strval', $keys));
+
+        return $records->sortBy(function ($record) use ($positions) {
+            return $positions[(string) $this->getRecordKey($record)] ?? PHP_INT_MAX;
+        })->values();
+    }
+
+    /**
+     * getKeyValuesFromPrimaryKeys converts the primary keys posted by list checkboxes to key values.
+     */
+    protected function getKeyValuesFromPrimaryKeys(array $primaryKeys): array
+    {
+        $model = $this->useRelation ? $this->getRelationModel() : new $this->modelClass;
+        $keyName = $this->getKeyFromAttributeName();
+
+        if (!$primaryKeys || $keyName === $model->getKeyName()) {
+            return $primaryKeys;
+        }
+
+        $keyValues = $model->newQuery()
+            ->whereIn($model->getKeyName(), $primaryKeys)
+            ->pluck($keyName, $model->getKeyName())
+            ->all();
+
+        $result = [];
+        foreach ($primaryKeys as $primaryKey) {
+            if (isset($keyValues[$primaryKey])) {
+                $result[] = $keyValues[$primaryKey];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * normalizeKeyValues returns a list of unique keys with empty values removed.
+     */
+    protected function normalizeKeyValues($value): array
+    {
+        $keys = array_filter((array) $value, function ($key) {
+            return is_scalar($key) && strlen((string) $key);
+        });
+
+        return array_values(array_unique($keys));
+    }
+
+    /**
      * setKeyValue
      */
     public function setKeyValue($value)
     {
+        if ($this->isMultiple()) {
+            $value = $this->normalizeKeyValues($value);
+        }
+
         $this->relationKeyValue = $value;
 
         if ($this->useRelation) {
@@ -352,6 +508,10 @@ class RecordFinder extends FormWidgetBase
     {
         if ($this->relationKeyValue !== -1) {
             return $this->relationKeyValue;
+        }
+
+        if ($this->isMultiple()) {
+            return $this->relationModel ? $this->getRecordKeys($this->relationModel) : [];
         }
 
         if (!$this->relationModel) {
@@ -422,6 +582,86 @@ class RecordFinder extends FormWidgetBase
     }
 
     /**
+     * getRecordKey returns the key value of a selected record.
+     */
+    public function getRecordKey(Model $record): mixed
+    {
+        return $record->{$this->getKeyFromAttributeName()};
+    }
+
+    /**
+     * getRecordKeys returns the key values of the selected records.
+     */
+    public function getRecordKeys(Collection $records): array
+    {
+        return $records->map(function ($record) {
+            return $this->getRecordKey($record);
+        })->all();
+    }
+
+    /**
+     * getRecordName returns the display name of a selected record.
+     */
+    public function getRecordName(Model $record): mixed
+    {
+        return $this->nameFrom ? $record->{$this->nameFrom} : null;
+    }
+
+    /**
+     * getRecordDescription returns the display description of a selected record.
+     */
+    public function getRecordDescription(Model $record): mixed
+    {
+        return $this->descriptionFrom ? $record->{$this->descriptionFrom} : null;
+    }
+
+    /**
+     * isMultiple returns true when more than one record can be selected.
+     */
+    public function isMultiple(): bool
+    {
+        return $this->maxItems !== 1;
+    }
+
+    /**
+     * getDisplayMode returns the partial name used to display the selection.
+     */
+    protected function getDisplayMode(): string
+    {
+        if ($this->isMultiple()) {
+            return 'list';
+        }
+
+        return $this->inlineOptions ? 'single' : 'multi';
+    }
+
+    /**
+     * processMaxItems resolves the selection limit, where a singular relation always holds one record.
+     */
+    protected function processMaxItems(): void
+    {
+        [$model, $attribute] = $this->model
+            ? $this->nearestModelAttribute($this->valueFrom)
+            : [null, null];
+
+        $inspector = app('model.inspector');
+
+        if ($this->useRelation && $inspector->hasRelation($model, $attribute)) {
+            if ($inspector->isRelationTypeSingular($model, $attribute)) {
+                $this->maxItems = 1;
+            }
+            elseif ($this->maxItems === null) {
+                $this->maxItems = 0;
+            }
+        }
+        elseif ($this->maxItems === null) {
+            $this->maxItems = !$this->useRelation && $inspector->isJsonable($model, $attribute) ? 0 : 1;
+        }
+
+        $this->maxItems = (int) $this->maxItems;
+    }
+
+    /**
      * makeListWidget
      */
     protected function makeListWidget()
@@ -430,10 +670,12 @@ class RecordFinder extends FormWidgetBase
         $config->model = $this->useRelation ? $this->getRelationModel() : new $this->modelClass;
         $config->alias = $this->alias . 'List';
         $config->showSetup = $this->showSetup;
-        $config->showCheckboxes = false;
+        $config->showCheckboxes = $this->isMultiple();
         $config->defaultSort = $this->defaultSort;
         $config->recordsPerPage = $this->recordsPerPage;
-        $config->recordOnClick = sprintf("jax.fetchControl(document.getElementById('%s'), 'recordfinder').updateRecord(this, ':" . $this->getKeyFromAttributeName() . "')", $this->getId());
+        $config->recordOnClick = $this->isMultiple()
+            ? "jax.fetchControl(this.closest('.control-list'), 'listwidget').toggleChecked(this)"
+            : sprintf("jax.fetchControl(document.getElementById('%s'), 'recordfinder').updateRecord(this, ':" . $this->getKeyFromAttributeName() . "')", $this->getId());
 
         // Structure support
         $structureConfig = $this->makeListStructureConfig($config);

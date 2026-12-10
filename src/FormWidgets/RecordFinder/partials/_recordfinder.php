@@ -8,4 +8,8 @@
         <?= $this->makePartial('record_multi') ?>
     <?php break ?>
 
+    <?php case 'list': ?>
+        <?= $this->makePartial('record_list') ?>
+    <?php break ?>
+
 <?php endswitch ?>

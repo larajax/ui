@@ -52,7 +52,8 @@
         position: relative;
     }
 
-    &.is-populated.is-multi {
+    &.is-populated.is-multi,
+    &.is-populated.is-list {
         .recordfinder-control-toolbar {
             border-bottom: 1px solid var(--oc-toolbar-border);
         }
@@ -122,7 +123,8 @@
         }
     }
 
-    &.is-multi {
+    &.is-multi,
+    &.is-list {
         .record-item {
             .record-data-container-inner {
                 padding-top: 0.25rem;
@@ -139,6 +141,21 @@
 
             .icon-container {
                 margin-top: -1px;
+            }
+        }
+    }
+
+    &.is-list {
+        .record-item {
+            .record-data-container-inner {
+                padding-right: 1.75rem;
+            }
+
+            .record-remove-button {
+                position: absolute;
+                top: 0.4375rem;
+                right: 0.25rem;
+                font-size: 0.625rem;
             }
         }
     }

@@ -32,6 +32,9 @@ function makeFakeJax() {
         request(element, handler, options) {
             this.requests.push({ element, handler, options });
         },
+        fetchControl(element, id) {
+            return element && element.controls ? element.controls[id] || null : null;
+        },
         parseJSON(value) {
             return new Function('return ' + value)();
         },
@@ -63,8 +66,9 @@ afterEach(() => {
 function connectFinder() {
     document.body.innerHTML = `
         <form>
-            <div id="finder" data-control="recordfinder" data-refresh-handler="formOwner::onRefresh" data-data-locker="#locker">
+            <div id="finder" data-control="recordfinder" data-refresh-handler="formOwner::onRefresh" data-add-handler="formOwner::onAddRecords" data-data-locker="#locker">
                 <button type="button" class="toolbar-find-button">Select</button>
+                <span class="record-item"><button type="button" class="record-remove-button">Remove</button></span>
                 <input type="hidden" name="owner" id="locker" value="">
             </div>
         </form>
@@ -108,6 +112,62 @@ describe('record finder', () => {
         element.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
 
         expect(clicked).toBe(true);
+    });
+
+    test('double clicking a button in the field does not open the finder', () => {
+        const { element } = connectFinder();
+        let clicked = false;
+        element.querySelector('.toolbar-find-button').addEventListener('click', () => { clicked = true; });
+
+        element.querySelector('.record-remove-button').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+
+        expect(clicked).toBe(false);
+    });
+
+    test('adding the checked rows sends their keys, then closes the popup and signals a change', () => {
+        const { element, control } = connectFinder();
+        const popup = Popup.open({ content: '<div class="recordfinder-popup"><div class="control-list"></div><button type="button" id="add">Add Selected</button></div>' });
+        const container = popup.container;
+        document.querySelector('.recordfinder-popup .control-list').controls = {
+            listwidget: { getAllChecked: () => ['3', '1'] }
+        };
+        let changed = false;
+        element.addEventListener('change', () => { changed = true; });
+
+        control.addCheckedRecords(document.getElementById('add'));
+
+        expect(jax.requests).toHaveLength(1);
+        expect(jax.requests[0].element).toBe(document.getElementById('add'));
+        expect(jax.requests[0].handler).toBe('formOwner::onAddRecords');
+        expect(jax.requests[0].options.data).toEqual({ recordfinder_checked: ['3', '1'] });
+        expect(jax.requests[0].options.flash).toBe(true);
+        expect(container.isConnected).toBe(true);
+
+        jax.requests[0].options.afterUpdate({}, 200);
+        expect(container.isConnected).toBe(false);
+        expect(changed).toBe(true);
+    });
+
+    test('a refused add keeps the popup open and the field unchanged', () => {
+        const { element, control } = connectFinder();
+        const popup = Popup.open({ content: '<div class="recordfinder-popup"><button type="button" id="add">Add Selected</button></div>' });
+        let changed = false;
+        element.addEventListener('change', () => { changed = true; });
+
+        control.addCheckedRecords(document.getElementById('add'));
+        jax.requests[0].options.afterUpdate({}, 400);
+
+        expect(popup.container.isConnected).toBe(true);
+        expect(changed).toBe(false);
+    });
+
+    test('adding with no list sends no keys', () => {
+        const { control } = connectFinder();
+        Popup.open({ content: '<div class="recordfinder-popup"><button type="button" id="add">Add Selected</button></div>' });
+
+        control.addCheckedRecords(document.getElementById('add'));
+
+        expect(jax.requests[0].options.data).toEqual({ recordfinder_checked: [] });
     });
 });
 
