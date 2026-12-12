@@ -6,26 +6,26 @@ use Larajax\Ui\Element\OptionDefinition;
 /**
  * ScopeDefinition
  *
- * @method ScopeDefinition useConfig(array $config) useConfig applies the supplied configuration
- * @method ScopeDefinition scopeName(string $name) scopeName for this scope
- * @method ScopeDefinition label(string $label) label for this scope
- * @method ScopeDefinition shortLabel(string $shortLabel) shortLabel used in list headers
- * @method ScopeDefinition value(mixed $value) current value for this scope
- * @method ScopeDefinition nameFrom(string $column) nameFrom model attribute to use for the display name
- * @method ScopeDefinition valueFrom(mixed $value) valueFrom model attribute to use for the source value
- * @method ScopeDefinition descriptionFrom(string $column) descriptionFrom column to use for the description
- * @method ScopeDefinition options(mixed $options) options for the scope
- * @method ScopeDefinition dependsOn(array $scopes) dependsOn other scopes, when the other scopes are modified, this scope will update
- * @method ScopeDefinition context(string $context) context visibility of this scope
- * @method ScopeDefinition defaults(mixed $value) default value for the scope
- * @method ScopeDefinition conditions(string $sql) conditions to apply in raw SQL format
- * @method ScopeDefinition scope(string $method) scope method for the model
- * @method ScopeDefinition cssClass(string $class) cssClass to attach to the scope container
- * @method ScopeDefinition emptyOption(string $label) emptyOption label for intentionally selecting an empty value (optional)
- * @method ScopeDefinition disabled(bool $value) disabled setting for the scope
- * @method ScopeDefinition order(int $order) order number when displaying
- * @method ScopeDefinition after(string $after) after places this scope after another existing scope name using the display order (+1)
- * @method ScopeDefinition before(string $before) before places this scope before another existing scope name using the display order (-1)
+ * @method $this useConfig(array $config) useConfig applies the supplied configuration
+ * @method $this scopeName(string $name) scopeName for this scope
+ * @method $this label(string $label) label for this scope
+ * @method $this shortLabel(string $shortLabel) shortLabel used in list headers
+ * @method $this value(mixed $value) current value for this scope
+ * @method $this nameFrom(string $column) nameFrom model attribute to use for the display name
+ * @method $this valueFrom(mixed $value) valueFrom model attribute to use for the source value
+ * @method $this descriptionFrom(string $column) descriptionFrom column to use for the description
+ * @method $this options(mixed $options) options for the scope
+ * @method $this dependsOn(array $scopes) dependsOn other scopes, when the other scopes are modified, this scope will update
+ * @method $this context(string $context) context visibility of this scope
+ * @method $this defaults(mixed $value) default value for the scope
+ * @method $this conditions(string $sql) conditions to apply in raw SQL format
+ * @method $this scope(string $method) scope method for the model
+ * @method $this cssClass(string $class) cssClass to attach to the scope container
+ * @method $this emptyOption(string $label) emptyOption label for intentionally selecting an empty value (optional)
+ * @method $this disabled(bool $value = true) disabled setting for the scope
+ * @method $this order(int $order) order number when displaying
+ * @method $this after(string $after) after places this scope after another existing scope name using the display order (+1)
+ * @method $this before(string $before) before places this scope before another existing scope name using the display order (-1)
  *
  * @package larajax\ui
  * @author Alexey Bobkov, Samuel Georges
@@ -47,6 +47,7 @@ class ScopeDefinition extends ElementBase
 
     /**
      * useConfig
+     * @return $this
      */
     public function useConfig(array $config): ElementBase
     {
@@ -64,6 +65,7 @@ class ScopeDefinition extends ElementBase
      * displayAs type for this scope. Supported modes are:
      * - group - filter by a group of IDs. Default.
      * - checkbox - filter by a simple toggle switch.
+     * @return $this
      */
     public function displayAs(string $type): ScopeDefinition
     {

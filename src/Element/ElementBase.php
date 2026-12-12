@@ -47,6 +47,7 @@ abstract class ElementBase extends Extendable implements Arrayable, ArrayAccess,
 
     /**
      * useConfig is used internally
+     * @return $this
      */
     public function useConfig(array $config): ElementBase
     {

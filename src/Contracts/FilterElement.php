@@ -12,6 +12,7 @@ interface FilterElement
 {
     /**
      * defineScope adds a scope to the filter element
+     * @return \Larajax\Ui\Classes\FilterScope
      */
     public function defineScope(string $scopeName, ?string $label = null): ScopeDefinition;
 }

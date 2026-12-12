@@ -14,30 +14,34 @@ use Exception;
 /**
  * FormField definition is a translation of the form field configuration
  *
- * @method FormField arrayName(string $arrayName) arrayName if the field element names should be contained in an array.
- * @method FormField idPrefix(string $idPrefix) idPrefix to the field identifier so it can be totally unique.
- * @method FormField context(string $context) Specifies contextual visibility of this form field.
- * @method FormField required(bool $required) Specifies if this field is mandatory.
- * @method FormField translatable(bool $translatable) Specifies if this field supports translated values.
- * @method FormField stretch(bool $stretch) Specifies if this field stretch to fit the page height.
- * @method FormField attributes(array $attributes) Contains a list of attributes specified in the field configuration.
- * @method FormField containerAttributes(array $containerAttributes) Contains a list of attributes for the field container.
- * @method FormField cssClass(string $cssClass) Specifies a CSS class to attach to the field container.
- * @method FormField path(string $path) Specifies a path for partial-type fields.
- * @method FormField dependsOn(array $dependsOn) Other field names this field depends on, when the other fields are modified, this field will update.
- * @method FormField changeHandler(string $changeHandler) AJAX handler for the change event.
- * @method FormField trigger(array $trigger) Other field names this field can be triggered by, see the Trigger API documentation.
- * @method FormField preset(array $preset) Other field names text is converted in to a URL, slug or file name value in this field.
- * @method FormField permissions(array $permissions) permissions needed to view this field
- * @method FormField valueTrans(bool $valueTrans) valueTrans determines if display values (model attributes) should be translated
- * @method FormField valuePopulate(bool $valuePopulate) valuePopulate determines if the value should be populated from the data source (default: true)
- * @method FormField tooltip(array|string $tooltip) tooltip to display next to the field label, as an array supports: title, placement, icon, isHtml
- * @method FormField prefix(string $prefix) prefix text shown inside the input before the value, such as a currency symbol
- * @method FormField suffix(string $suffix) suffix text shown inside the input after the value, such as a unit
- * @method FormField prefixIcon(string $prefixIcon) prefixIcon classes of an icon shown inside the input before the value
- * @method FormField suffixIcon(string $suffixIcon) suffixIcon classes of an icon shown inside the input after the value
- * @method FormField revealable(bool $revealable) revealable shows a button inside a password field that shows and hides what was typed (default: true)
- * @method FormField format(bool|array $format) format shows a number field's value with thousands separators and fixed decimals, as true or an array of locale, decimals and grouping
+ * @method $this arrayName(string $arrayName) arrayName if the field element names should be contained in an array.
+ * @method $this idPrefix(string $idPrefix) idPrefix to the field identifier so it can be totally unique.
+ * @method $this context(string|array $context) Specifies contextual visibility of this form field.
+ * @method $this required(bool $required = true) Specifies if this field is mandatory.
+ * @method $this translatable(bool $translatable = true) Specifies if this field supports translated values.
+ * @method $this stretch(bool $stretch = true) Specifies if this field stretch to fit the page height.
+ * @method $this attributes(array $attributes) Contains a list of attributes specified in the field configuration.
+ * @method $this containerAttributes(array $containerAttributes) Contains a list of attributes for the field container.
+ * @method $this cssClass(string $cssClass) Specifies a CSS class to attach to the field container.
+ * @method $this path(string $path) Specifies a path for partial-type fields.
+ * @method $this dependsOn(string|array $dependsOn) Other field names this field depends on, when the other fields are modified, this field will update.
+ * @method $this changeHandler(string $changeHandler) AJAX handler for the change event.
+ * @method $this trigger(array $trigger) Other field names this field can be triggered by, see the Trigger API documentation.
+ * @method $this preset(array $preset) Other field names text is converted in to a URL, slug or file name value in this field.
+ * @method $this permissions(array $permissions) permissions needed to view this field
+ * @method $this valueTrans(bool $valueTrans = true) valueTrans determines if display values (model attributes) should be translated
+ * @method $this valuePopulate(bool $valuePopulate = true) valuePopulate determines if the value should be populated from the data source (default: true)
+ * @method $this tooltip(array|string $tooltip) tooltip to display next to the field label, as an array supports: title, placement, icon, isHtml
+ * @method $this prefix(string $prefix) prefix text shown inside the input before the value, such as a currency symbol
+ * @method $this suffix(string $suffix) suffix text shown inside the input after the value, such as a unit
+ * @method $this prefixIcon(string $prefixIcon) prefixIcon classes of an icon shown inside the input before the value
+ * @method $this suffixIcon(string $suffixIcon) suffixIcon classes of an icon shown inside the input after the value
+ * @method $this revealable(bool $revealable = true) revealable shows a button inside a password field that shows and hides what was typed (default: true)
+ * @method $this format(bool|array $format) format shows a number field's value with thousands separators and fixed decimals, as true or an array of locale, decimals and grouping
+ *
+ * @property string|array|null $context context specifies the contextual visibility of this form field
+ * @property bool $translatable translatable specifies if this field supports translated values
+ * @property bool $stretch stretch specifies if this field stretches to fit the page height
  *
  * @package larajax\ui
  * @author Alexey Bobkov, Samuel Georges

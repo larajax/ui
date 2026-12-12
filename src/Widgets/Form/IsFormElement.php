@@ -22,6 +22,7 @@ trait IsFormElement
 
     /**
      * addFormField adds a field to the fieldset
+     * @return FormField
      */
     public function addFormField(string $fieldName, ?string $label = null): FieldDefinition
     {

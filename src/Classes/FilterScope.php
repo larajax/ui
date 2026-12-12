@@ -10,8 +10,9 @@ use October\Rain\Exception\SystemException;
 /**
  * FilterScope is a translation of the filter scope configuration
  *
- * @method ScopeDefinition arrayName(string $arrayName) arrayName if the scope element names should be contained in an array.
- * @method ScopeDefinition idPrefix(string $prefix) idPrefix to the scope identifier so it can be totally unique.
+ * @method $this arrayName(string $arrayName) arrayName if the scope element names should be contained in an array.
+ * @method $this idPrefix(string $prefix) idPrefix to the scope identifier so it can be totally unique.
+ * @method $this modelScope(string $modelScope) modelScope is a model scope method, or Class::method, that applies the scope value to the query.
  *
  * @package larajax\ui
  * @author Alexey Bobkov, Samuel Georges

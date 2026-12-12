@@ -14,6 +14,7 @@ trait IsListElement
 {
     /**
      * defineColumn adds a column to the list element
+     * @return ListColumn
      */
     public function defineColumn(string $columnName, ?string $label = null): ColumnDefinition
     {

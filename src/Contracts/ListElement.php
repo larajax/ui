@@ -12,6 +12,7 @@ interface ListElement
 {
     /**
      * defineColumn adds a column to the list element
+     * @return \Larajax\Ui\Classes\ListColumn
      */
     public function defineColumn(string $columnName, ?string $label = null): ColumnDefinition;
 }

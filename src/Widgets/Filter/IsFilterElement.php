@@ -14,6 +14,7 @@ trait IsFilterElement
 {
     /**
      * defineScope adds a scope to the filter element
+     * @return FilterScope
      */
     public function defineScope(?string $scopeName = null, ?string $label = null): ScopeDefinition
     {

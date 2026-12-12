@@ -13,6 +13,7 @@ interface FormElement
 {
     /**
      * addFormField adds a field to the fieldset
+     * @return \Larajax\Ui\Classes\FormField
      */
     public function addFormField(string $fieldName, ?string $label = null): FieldDefinition;
 

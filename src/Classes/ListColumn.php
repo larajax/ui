@@ -7,21 +7,22 @@ use Larajax\Ui\Element\Lists\ColumnDefinition;
 /**
  * ListColumn definition is a translation of the list column configuration
  *
- * @method ListColumn valueFrom(string $valueFrom) valueFrom is a model attribute to use for the accessed value
- * @method ListColumn displayFrom(string $displayFrom) displayFrom is a model attribute to use for the displayed value
- * @method ListColumn defaults(string $defaults) defaults specifies a default value when value is empty
- * @method ListColumn sqlSelect(string $sqlSelect) sqlSelect is a custom SQL for selecting this record display value, the `@` symbol is replaced with the table name.
- * @method ListColumn relation(string $relation) Relation name, if this column represents a model relationship.
- * @method ListColumn relationCount(bool $relationCount) Count mode to display the number of related records.
- * @method ListColumn relationWith(string $relationWith) Eager load this dot-notated relation definition with the list query.
- * @method ListColumn width(string $width) sets the column width, can be specified in percents (10%) or pixels (50px).
- * @method ListColumn cssClass(string $cssClass) Specify a CSS class to attach to the list cell element.
- * @method ListColumn headCssClass(string $headCssClass) Specify a CSS class to attach to the list header cell element.
- * @method ListColumn format(string $format) Specify a format or style for the column value, such as a Date.
- * @method ListColumn path(string $path) Specifies a path for partial-type fields.
- * @method ListColumn sortableDefault(string $sortableDefault) sortableDefault makes the field sorted by default, either as asc or desc.
- * @method ListColumn valueTrans(bool $valueTrans) valueTrans determines if display values (model attributes) should be translated
- * @method ListColumn tooltip(array|string $tooltip) tooltip to display next to the column header, as an array supports: title, placement, icon, isHtml
+ * @method $this valueFrom(string $valueFrom) valueFrom is a model attribute to use for the accessed value
+ * @method $this displayFrom(string $displayFrom) displayFrom is a model attribute to use for the displayed value
+ * @method $this defaults(string $defaults) defaults specifies a default value when value is empty
+ * @method $this sqlSelect(string $sqlSelect) sqlSelect is a custom SQL for selecting this record display value, the `@` symbol is replaced with the table name.
+ * @method $this relation(string $relation) Relation name, if this column represents a model relationship.
+ * @method $this relationCount(bool $relationCount = true) Count mode to display the number of related records.
+ * @method $this relationWith(string $relationWith) Eager load this dot-notated relation definition with the list query.
+ * @method $this width(string $width) sets the column width, can be specified in percents (10%) or pixels (50px).
+ * @method $this cssClass(string $cssClass) Specify a CSS class to attach to the list cell element.
+ * @method $this headCssClass(string $headCssClass) Specify a CSS class to attach to the list header cell element.
+ * @method $this format(string $format) Specify a format or style for the column value, such as a Date.
+ * @method $this path(string $path) Specifies a path for partial-type fields.
+ * @method $this sortableDefault(string|bool $sortableDefault) sortableDefault makes the field sorted by default, either as asc or desc, or false for neither.
+ * @method $this valueTrans(bool $valueTrans = true) valueTrans determines if display values (model attributes) should be translated
+ * @method $this tooltip(array|string $tooltip) tooltip to display next to the column header, as an array supports: title, placement, icon, isHtml
+ * @method $this attributes(array $attributes) attributes to add to the link of a linkage column, such as a target.
  *
  * @package larajax\ui
  * @author Alexey Bobkov, Samuel Georges
