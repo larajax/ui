@@ -17,7 +17,7 @@ const IMAGE_ALIGNMENTS = {
 /**
  * Default alignment classes, always cleared on realignment.
  */
-const DEFAULT_ALIGN_CLASSES = ['oc-dii', 'oc-dib', 'oc-fil', 'oc-fir'];
+const DEFAULT_ALIGN_CLASSES = ['rich-img-inline', 'rich-img-block', 'rich-img-left', 'rich-img-right'];
 
 /**
  * allAlignClasses lists every image alignment class.
@@ -40,15 +40,15 @@ function imageAlignment(re, className) {
         }
     }
 
-    if (classes.includes('oc-fil')) {
+    if (classes.includes('rich-img-left')) {
         return 'left';
     }
 
-    if (classes.includes('oc-fir')) {
+    if (classes.includes('rich-img-right')) {
         return 'right';
     }
 
-    if (classes.includes('oc-dib')) {
+    if (classes.includes('rich-img-block')) {
         return 'center';
     }
 
@@ -264,7 +264,7 @@ function browseMedia(re, type) {
  * insertFileLink links the selection or a new title to a file.
  */
 function insertFileLink(re, url, title) {
-    applyLink(re, url, { fallbackText: title || titleFromUrl(url), className: 'oc-file' });
+    applyLink(re, url, { fallbackText: title || titleFromUrl(url), className: 'rich-file' });
 }
 
 /**

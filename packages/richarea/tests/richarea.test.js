@@ -441,6 +441,48 @@ describe('styles with several classes', () => {
     });
 });
 
+describe('older class names', () => {
+    function selectImage(richArea) {
+        let position = null;
+        richArea.editor.state.doc.descendants((node, pos) => {
+            if (node.type.name === 'image') {
+                position = pos;
+            }
+        });
+        richArea.editor.commands.setNodeSelection(position);
+    }
+
+    test('renames the Froala and oc- image and file classes', () => {
+        const richArea = mount({
+            content: '<p><img src="a.png" class="fr-dii fr-fil"> <img src="b.png" class="oc-dib">'
+                + ' <a class="oc-file" href="c.pdf">File</a></p>'
+        });
+        const html = richArea.getContent();
+
+        expect(html).toContain('class="rich-img-inline rich-img-left"');
+        expect(html).toContain('class="rich-img-block"');
+        expect(html).toContain('class="rich-file"');
+        expect(html).not.toMatch(/\b(fr|oc)-/);
+    });
+
+    test('reads an older image alignment and realigns with the rich- classes', () => {
+        const richArea = mount({ content: '<p><img src="a.png" class="oc-dii oc-fir"></p>' });
+        selectImage(richArea);
+
+        const items = richArea.getButtonDefinition('imageAlign').menu(richArea);
+        expect(items.find((item) => item.active).label).toBe(defaultLang.imageAlignRight);
+
+        items.find((item) => item.label === defaultLang.imageAlignLeft).run();
+        expect(richArea.getContent()).toContain('class="rich-img-inline rich-img-left"');
+    });
+
+    test('keeps older style classes as written', () => {
+        const richArea = mount({ content: '<p class="oc-text-gray">Muted</p>' });
+
+        expect(richArea.getContent()).toBe('<p class="oc-text-gray">Muted</p>');
+    });
+});
+
 describe('a toolbar drawn by the page', () => {
     test('draws no toolbar of its own, and lists the buttons, separators and sets in order', () => {
         const richArea = mount({ externalToolbar: true, toolbarButtons: ['bold', 'italic', '|', 'align', '|', 'paragraphFormat', 'missing'] });

@@ -21,15 +21,20 @@ const TRAILING_BREAK_TAGS = new Set([
 ]);
 
 /**
- * Froala classes and their replacements; null drops an unstyled class.
+ * Image and file classes from Froala and the older oc- names, with their replacements; null drops an unstyled class.
  */
 const LEGACY_CLASSES = new Map([
-    ['fr-dib', 'oc-dib'],
-    ['fr-dii', 'oc-dii'],
-    ['fr-fil', 'oc-fil'],
-    ['fr-fir', 'oc-fir'],
+    ['fr-dib', 'rich-img-block'],
+    ['fr-dii', 'rich-img-inline'],
+    ['fr-fil', 'rich-img-left'],
+    ['fr-fir', 'rich-img-right'],
     ['fr-fic', null],
-    ['fr-file', 'oc-file']
+    ['fr-file', 'rich-file'],
+    ['oc-dib', 'rich-img-block'],
+    ['oc-dii', 'rich-img-inline'],
+    ['oc-fil', 'rich-img-left'],
+    ['oc-fir', 'rich-img-right'],
+    ['oc-file', 'rich-file']
 ]);
 
 /**
@@ -141,10 +146,10 @@ function cleanRuntimeArtifacts(root) {
 }
 
 /**
- * renameLegacyClasses swaps Froala classes for their oc- names.
+ * renameLegacyClasses swaps older image and file classes for their rich- names.
  */
 function renameLegacyClasses(root) {
-    root.querySelectorAll('[class*="fr-"]').forEach((element) => {
+    root.querySelectorAll('[class*="fr-"], [class*="oc-"]').forEach((element) => {
         const classes = splitClasses(element.getAttribute('class'))
             .map((name) => (LEGACY_CLASSES.has(name) ? LEGACY_CLASSES.get(name) : name))
             .filter(Boolean);

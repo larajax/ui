@@ -54,42 +54,42 @@ export const defaultOptions = {
     paragraphFormat: null,
 
     paragraphStyles: {
-        'oc-text-gray': 'Gray',
-        'oc-text-bordered': 'Bordered',
-        'oc-text-spaced': 'Spaced',
-        'oc-text-uppercase': 'Uppercase'
+        'rich-text-gray': 'Gray',
+        'rich-text-bordered': 'Bordered',
+        'rich-text-spaced': 'Spaced',
+        'rich-text-uppercase': 'Uppercase'
     },
 
     inlineStyles: {
-        'oc-class-code': 'Code',
-        'oc-class-highlighted': 'Highlighted',
-        'oc-class-transparency': 'Transparent'
+        'rich-class-code': 'Code',
+        'rich-class-highlighted': 'Highlighted',
+        'rich-class-transparency': 'Transparent'
     },
 
     imageStyles: {
-        'oc-img-rounded': 'Rounded',
-        'oc-img-bordered': 'Bordered'
+        'rich-img-rounded': 'Rounded',
+        'rich-img-bordered': 'Bordered'
     },
 
     linkStyles: {
-        'oc-link-green': 'Green',
-        'oc-link-strong': 'Thick'
+        'rich-link-green': 'Green',
+        'rich-link-strong': 'Thick'
     },
 
     tableStyles: {
-        'oc-dashed-borders': 'Dashed Borders',
-        'oc-alternate-rows': 'Alternate Rows'
+        'rich-dashed-borders': 'Dashed Borders',
+        'rich-alternate-rows': 'Alternate Rows'
     },
 
     tableCellStyles: {
-        'oc-cell-highlighted': 'Highlighted',
-        'oc-cell-thick-border': 'Thick'
+        'rich-cell-highlighted': 'Highlighted',
+        'rich-cell-thick-border': 'Thick'
     },
 
     imageAlignClasses: {
-        left: 'oc-dii oc-fil',
-        center: 'oc-dib',
-        right: 'oc-dii oc-fir'
+        left: 'rich-img-inline rich-img-left',
+        center: 'rich-img-block',
+        right: 'rich-img-inline rich-img-right'
     },
 
     imageDefaultAlign: 'center',
