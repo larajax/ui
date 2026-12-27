@@ -8,7 +8,8 @@
  * An element that scrolls natively, with an overflow of auto or scroll along its direction, leaves
  * touch and the wheel along that direction to the browser, which keeps momentum, smooth scrolling
  * and overscroll, while the mouse drags it and the wheel across it scrolls it. The scroll classes
- * follow changes in the size of the element and its content, as well as the window.
+ * follow changes in the size of the element and its content, as well as the window. A menu open
+ * inside the element, such as a dropdown's options, keeps its own wheel, drag and touch.
  *
  * Events dispatched on the element:
  * - drag-scroll:start
@@ -234,6 +235,13 @@ export default class DragScroll {
         return !!target.closest(this.options.dragSelector);
     }
 
+    // Whether the event comes from a menu inside the element, which floats over the page
+    isInMenu(target) {
+        const menu = target instanceof Element ? target.closest('.menu') : null;
+
+        return !!menu && menu !== this.el && this.el.contains(menu);
+    }
+
     dispatch(name) {
         this.el.dispatchEvent(new CustomEvent(name, { bubbles: true }));
     }
@@ -247,7 +255,7 @@ export default class DragScroll {
 
     onWheel(event) {
         // Pinch and the browser's zoom send the wheel with a modifier
-        if (!this.options.useScroll || this.paused || event.ctrlKey || event.metaKey) {
+        if (!this.options.useScroll || this.paused || event.ctrlKey || event.metaKey || this.isInMenu(event.target)) {
             return;
         }
 
@@ -291,7 +299,7 @@ export default class DragScroll {
             return;
         }
 
-        if (!this.matchesDragSelector(event.target)) {
+        if (!this.matchesDragSelector(event.target) || this.isInMenu(event.target)) {
             return;
         }
 
@@ -304,7 +312,7 @@ export default class DragScroll {
             return;
         }
 
-        if (!this.matchesDragSelector(event.target)) {
+        if (!this.matchesDragSelector(event.target) || this.isInMenu(event.target)) {
             return;
         }
 

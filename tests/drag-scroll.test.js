@@ -274,6 +274,32 @@ describe('drag scroll', () => {
         scroll.dispose();
     });
 
+    test('a menu open inside the row keeps the wheel and the drag, so its options scroll instead', () => {
+        const { row } = makeRow('<div class="menu"><div class="options"><button type="button" id="option">Option</button></div></div>');
+        const scroll = new DragScroll(row, {});
+        const option = document.getElementById('option');
+
+        const wheel = new WheelEvent('wheel', { deltaY: 100, cancelable: true, bubbles: true });
+        option.dispatchEvent(wheel);
+        expect(wheel.defaultPrevented).toBe(false);
+        expect(row.scrollLeft).toBe(0);
+
+        const press = new MouseEvent('mousedown', { cancelable: true, bubbles: true });
+        option.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(false);
+
+        // The row itself still takes both
+        const rowWheel = new WheelEvent('wheel', { deltaY: 100, cancelable: true, bubbles: true });
+        document.getElementById('a').dispatchEvent(rowWheel);
+        expect(rowWheel.defaultPrevented).toBe(true);
+        expect(row.scrollLeft).toBe(100);
+
+        const rowPress = new MouseEvent('mousedown', { cancelable: true, bubbles: true });
+        document.getElementById('a').dispatchEvent(rowPress);
+        expect(rowPress.defaultPrevented).toBe(true);
+        scroll.dispose();
+    });
+
     test('a native scroll container takes the wheel along its direction, and the control turns the wheel across it', () => {
         const { row } = makeRow();
         row.style.overflowX = 'auto';
