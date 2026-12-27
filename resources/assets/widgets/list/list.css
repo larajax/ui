@@ -9,6 +9,7 @@
     --oc-list-head-color: var(--bs-fg-3);
     --oc-list-head-hover-color: var(--bs-fg-body);
     --oc-list-sort-color: var(--bs-primary-base);
+    --oc-list-fade-size: 3rem;
     /* Stronger mix in dark mode; oklab keeps greys from going pink */
     --oc-list-row-hover-bg: light-dark(
         color-mix(in oklab, var(--bs-fg-body) 3%, var(--bs-bg-body)),
@@ -964,35 +965,7 @@ table.table.data {
     position: relative;
 
     > .list-scrollable {
-        /* horizontal-scroll-shadow */
         position: relative;
-
-        &:after, &:before {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: auto;
-            width: 0.75rem;
-            z-index: 2;
-            opacity: 0;
-            transition: opacity 0.1s ease-out;
-
-            /* Height of the header */
-            height: 2.875rem;
-        }
-
-        &:before {
-            background: transparent linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 100%);
-            left: 0;
-        }
-
-        &:after {
-            background: transparent linear-gradient(270deg, #000 0%, rgba(0, 0, 0, 0) 100%);
-            right: 0;
-        }
-
-        &.scroll-before:before { opacity: .15; }
-        &.scroll-after:after { opacity: .15; }
 
         &.scroll-after th,
         &.scroll-before th {
@@ -1002,8 +975,10 @@ table.table.data {
             }
         }
 
+        /* The whole table fades on the overflowing side, see drag-scroll.css */
         > .list-content {
             overflow-x: auto;
+            --drag-scroll-fade-size: var(--oc-list-fade-size);
         }
     }
 }

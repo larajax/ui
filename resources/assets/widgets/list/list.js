@@ -7,7 +7,7 @@
  *
  * A table wider than the list scrolls sideways with the scrollbar below it, or by dragging the
  * header or turning the mouse wheel over it. The list gets the scroll-before and scroll-after
- * classes while there is more to see, which draw shadows on the header's edges.
+ * classes while there is more to see, and the table fades into the background on those edges.
  *
  * JavaScript API:
  * jax.fetchControl(element, 'listwidget')
@@ -94,7 +94,8 @@ export function registerListWidget(jax) {
             this.dragScroll = new DragScroll(content, {
                 scrollClassContainer: this.element,
                 scrollSelector: 'thead',
-                dragSelector: 'thead'
+                dragSelector: 'thead',
+                useFade: true
             });
         }
 
