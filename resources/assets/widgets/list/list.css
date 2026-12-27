@@ -232,56 +232,57 @@ table.table.data {
             outline: none;
         }
 
+        /* Row states style the links in a row, but not the items of its actions menu */
         tr.hidden {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 display: none;
             }
         }
 
         tr.strike {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 text-decoration: line-through;
             }
         }
 
         tr.frozen {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 color: var(--bs-info-fg);
             }
         }
 
         tr.processing {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 color: var(--bs-fg-3);
             }
         }
 
         tr.negative {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 color: var(--bs-danger-fg);
             }
         }
 
         tr.positive {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 color: var(--bs-success-fg);
             }
         }
 
         tr.disabled, tr.deleted {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 color: var(--bs-fg-4);
             }
         }
 
         tr.new, tr.important {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 font-weight: 600;
             }
         }
 
         tr.safe, tr.special {
-            td, th, td a, th a {
+            td, th, td a:not(.menu-item), th a:not(.menu-item) {
                 color: var(--bs-fg-3);
             }
         }
