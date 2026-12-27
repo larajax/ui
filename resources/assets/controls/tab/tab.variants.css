@@ -450,12 +450,6 @@
  */
 
 .control-tabs.content-tabs {
-    /* Content tabs use DragScroll's fade instead of arrow indicators */
-    &::before,
-    &::after {
-        content: none;
-    }
-
     > ul.nav-tabs {
         position: relative;
 

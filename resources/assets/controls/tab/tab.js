@@ -22,7 +22,8 @@
  * jax.fetchControl(element, 'tab').goToElement(element) - shows the tab containing the element
  * jax.fetchControl(element, 'tab').prev() / next()
  *
- * Tabs that do not fit scroll horizontally by dragging or with the mouse wheel.
+ * Tabs that do not fit scroll horizontally by dragging or with the mouse wheel, and fade out
+ * on the edges with more to see.
  * The first invalid field of a failed AJAX validation has its tab shown and is focused.
  */
 'use strict';
@@ -57,7 +58,7 @@ export function registerTab(jax) {
 
             this.dragScroll = new DragScroll(this.nav, {
                 scrollClassContainer: this.element,
-                useFade: this.element.classList.contains('content-tabs')
+                useFade: true
             });
 
             this.showHashedAnchorTab();

@@ -165,8 +165,8 @@ describe('tab setup', () => {
         expect(control.dragScroll).toBeNull();
     });
 
-    test('content tabs enable fading on their nav without fading their panels', async () => {
-        document.body.innerHTML = `<div class="control-tabs content-tabs" data-control="tab">${TABS_MARKUP}</div>`;
+    test('tabs enable fading on their nav without fading their panels', async () => {
+        document.body.innerHTML = `<div class="control-tabs primary-tabs" data-control="tab">${TABS_MARKUP}</div>`;
         const element = document.querySelector('[data-control~="tab"]');
         connectControl(element);
 

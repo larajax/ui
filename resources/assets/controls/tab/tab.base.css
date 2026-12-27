@@ -10,37 +10,7 @@
         margin-bottom: 0;
     }
 
-    /* Horizontal scroll indicators */
-    &:after,
-    &:before {
-        display: none;
-        position: absolute;
-        top: 0.75rem;
-        margin-top: 0;
-        width: 0;
-        height: 0;
-        border-top: 4.5px solid transparent;
-        border-bottom: 4.5px solid transparent;
-        color: var(--tab-scroll-indicator-color);
-        content: '';
-    }
-
-    &:before {
-        left: -0.375rem;
-        border-right: 5px solid currentColor;
-    }
-
-    &:after {
-        right: -0.625rem;
-        border-left: 5px solid currentColor;
-    }
-
-    &.scroll-before:before { display: block; }
-    &.scroll-after:after { display: block; }
-
-    &.scroll-active-before:before { color: var(--tab-border); }
-    &.scroll-active-after:after { color: var(--tab-border); }
-
+    /* Overflowing tabs fade at the edges, see drag-scroll.css */
     > ul.nav-tabs,
     > div > ul.nav-tabs,
     > div > div > ul.nav-tabs {

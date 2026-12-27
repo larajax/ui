@@ -17,7 +17,6 @@
 
 .control-tabs {
     /* Tab-specific variables */
-    --tab-scroll-indicator-color: #72809d;
     --tab-bg: #ffffff;
     --tab-color: var(--oc-tab-color);
     --tab-active-color: var(--oc-tab-active-color);
