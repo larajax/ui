@@ -168,6 +168,9 @@ export function registerMarkdownEditor(jax) {
             const renderingConfig = {};
             const external = !!this.config.externalToolbar;
 
+            const height = SIZE_HEIGHTS[this.config.size] || SIZE_HEIGHTS.large;
+            const stretch = this.element.classList.contains('is-stretch');
+
             if (this.config.safeMode) {
                 renderingConfig.sanitizerFunction = (html) => DOMPurify.sanitize(html);
             }
@@ -176,7 +179,8 @@ export function registerMarkdownEditor(jax) {
                 element: this.textarea,
                 toolbar: external ? false : this.getToolbar(EasyMDE),
                 placeholder: this.textarea.getAttribute('placeholder') || undefined,
-                minHeight: SIZE_HEIGHTS[this.config.size] || SIZE_HEIGHTS.large,
+                minHeight: height,
+                maxHeight: stretch ? undefined : height,
                 autoDownloadFontAwesome: false,
                 // Fields in hidden tabs draw once they show
                 autoRefresh: { delay: 300 },

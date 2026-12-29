@@ -38,6 +38,8 @@
             > .editor-preview-side {
                 grid-area: 2 / 2;
                 width: auto;
+                height: auto !important;
+                contain: size;
                 z-index: auto;
             }
         }

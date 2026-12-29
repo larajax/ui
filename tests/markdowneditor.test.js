@@ -169,6 +169,21 @@ describe('markdown editor', () => {
         expect(editor.calls).toEqual([]);
     });
 
+    test('the size fixes the editor height, and a stretched field fills its container instead', async () => {
+        const { editor } = await connect();
+        expect(editor.options).toMatchObject({ minHeight: '100px', maxHeight: '100px' });
+
+        document.body.innerHTML = field().replace('size-small', 'size-small is-stretch');
+        const control = new (jax.controls.get('markdowneditor'))(document.querySelector('[data-control="markdowneditor"]'));
+        control.init();
+        control.connect();
+        await flush();
+
+        const stretched = editors[editors.length - 1];
+        expect(stretched.options.minHeight).toBe('100px');
+        expect(stretched.options.maxHeight).toBeUndefined();
+    });
+
     test('builds the toolbar from the field buttons with their icons and EasyMDE actions', async () => {
         const { editor } = await connect();
         const toolbar = editor.options.toolbar;
