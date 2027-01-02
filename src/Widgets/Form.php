@@ -442,6 +442,7 @@ class Form extends WidgetBase implements FormElement
         // Notify form widgets new form field values
         foreach ($this->formWidgets as $widget) {
             $widget->model = $this->model;
+            $widget->data = $this->data;
             $widget->resetFormValue();
         }
 

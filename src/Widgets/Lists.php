@@ -414,10 +414,14 @@ class Lists extends WidgetBase implements ListElement
     }
 
     /**
-     * prepareQuery applies any filters to the model
+     * prepareQuery applies any filters to the model, the useSearch, useFilters and useSorting options skip each step
      */
-    public function prepareQuery()
+    public function prepareQuery(array $options = [])
     {
+        $useSearch = $options['useSearch'] ?? true;
+        $useFilters = $options['useFilters'] ?? true;
+        $useSorting = $options['useSorting'] ?? true;
+
         $query = $this->model->newQuery();
         $primaryTable = $this->model->getTable();
         $selects = [$primaryTable.'.*'];
@@ -431,7 +435,7 @@ class Lists extends WidgetBase implements ListElement
         $primarySearchable = [];
         $relationSearchable = [];
 
-        if (!empty($this->searchTerm) && ($searchableColumns = $this->getSearchableColumns())) {
+        if ($useSearch && !empty($this->searchTerm) && ($searchableColumns = $this->getSearchableColumns())) {
             foreach ($searchableColumns as $column) {
                 // Related
                 if ($this->isColumnRelated($column)) {
@@ -487,31 +491,33 @@ class Lists extends WidgetBase implements ListElement
         }
 
         // Apply search term
-        $query->where(function($innerQuery) use ($primarySearchable, $relationSearchable, $joins) {
+        if ($useSearch) {
+            $query->where(function($innerQuery) use ($primarySearchable, $relationSearchable, $joins) {
 
-            // Search primary columns
-            if (count($primarySearchable) > 0) {
-                $this->applySearchToQuery($innerQuery, $primarySearchable, 'or');
-            }
+                // Search primary columns
+                if (count($primarySearchable) > 0) {
+                    $this->applySearchToQuery($innerQuery, $primarySearchable, 'or');
+                }
 
-            // Search relation columns
-            if ($joins) {
-                foreach (array_unique($joins) as $join) {
-                    // Apply a supplied search term for relation columns and constrain
-                    // the query only if there is something to search for
-                    $columnsToSearch = Arr::get($relationSearchable, $join, []);
+                // Search relation columns
+                if ($joins) {
+                    foreach (array_unique($joins) as $join) {
+                        // Apply a supplied search term for relation columns and constrain
+                        // the query only if there is something to search for
+                        $columnsToSearch = Arr::get($relationSearchable, $join, []);
 
-                    if (count($columnsToSearch) > 0) {
-                        $innerQuery->orWhereHas($join, function ($_query) use ($columnsToSearch) {
-                            $this->applySearchToQuery($_query, $columnsToSearch);
-                        });
+                        if (count($columnsToSearch) > 0) {
+                            $innerQuery->orWhereHas($join, function ($_query) use ($columnsToSearch) {
+                                $this->applySearchToQuery($_query, $columnsToSearch);
+                            });
+                        }
                     }
                 }
-            }
 
-            // Allow extensions inside the search grouping
-            $this->eventExtendSearchQuery($innerQuery);
-        });
+                // Allow extensions inside the search grouping
+                $this->eventExtendSearchQuery($innerQuery);
+            });
+        }
 
         // Custom select queries
         foreach ($this->getVisibleColumns() as $column) {
@@ -577,6 +583,7 @@ class Lists extends WidgetBase implements ListElement
 
         // Apply sorting
         if (
+            $useSorting &&
             $this->useSorting() &&
             ($sortColumn = $this->getSortColumn()) &&
             $this->isColumnSortable($sortColumn) &&
@@ -598,8 +605,10 @@ class Lists extends WidgetBase implements ListElement
         }
 
         // Apply filters
-        foreach ($this->filterCallbacks as $callback) {
-            $callback($query);
+        if ($useFilters) {
+            foreach ($this->filterCallbacks as $callback) {
+                $callback($query);
+            }
         }
 
         // Add custom selects

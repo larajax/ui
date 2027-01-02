@@ -284,11 +284,11 @@ class ListStructure extends Lists
     /**
      * prepareQuery applies structure ordering when no explicit sort is active.
      */
-    public function prepareQuery()
+    public function prepareQuery(array $options = [])
     {
-        $query = parent::prepareQuery();
+        $query = parent::prepareQuery($options);
 
-        if ($this->shouldApplySortOrderColumn()) {
+        if (($options['useSorting'] ?? true) && $this->shouldApplySortOrderColumn()) {
             $query->orderBy($this->sortOrderColumn);
         }
 
